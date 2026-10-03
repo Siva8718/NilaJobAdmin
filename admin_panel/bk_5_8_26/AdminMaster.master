@@ -1,0 +1,1535 @@
+<%@ Master Language="VB" AutoEventWireup="false" CodeFile="AdminMaster.master.vb" Inherits="admin_panel_AdminMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><asp:ContentPlaceHolder ID="TitleContent" runat="server"></asp:ContentPlaceHolder> - Nila Jobs Admin</title>
+    <link href="Site.css?v=1.8" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <asp:ContentPlaceHolder id="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+
+    <style>
+        /* Modal Styles */
+        .custom-modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .custom-modal-content { background-color: #fff; margin: 5% auto; padding: 25px; border-radius: 8px; width: 90%; max-width: 900px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .custom-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 5px; }
+        .custom-modal-header h3 { margin: 0; font-size: 1.5rem; color: #333; }
+        .close-btn { font-size: 1.5rem; font-weight: bold; color: #aaa; cursor: pointer; border: none; background: transparent; }
+        .close-btn:hover { color: #333; }
+        .form-section { border-bottom: 2px solid #f0f0f0; padding-bottom: 5px; margin-bottom: 10px; margin-top: 5px; }
+        .form-section h4 { color: #0056b3; margin: 0; font-size: 1.2rem; }
+        .row { display: flex; flex-wrap: wrap; margin-right: -10px; margin-left: -10px; }
+        .col-md-6 { flex: 0 0 50%; max-width: 50%; padding-right: 10px; padding-left: 10px; box-sizing: border-box; margin-bottom: 15px; }
+        .col-md-12 { flex: 0 0 100%; max-width: 100%; padding-right: 10px; padding-left: 10px; box-sizing: border-box; margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; color: #555; }
+        .form-group .mandatory { color: red; }
+        .form-control-custom { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .form-control-custom:focus { border-color: #0056b3; outline: none; }
+        .action-btns { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+        
+        .table-job { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .table-job th, .table-job td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .table-job th { background-color: #f8f9fa; font-weight: bold; color: #333; }
+        .table-job td { font-size: 0.95rem; }
+        
+        @media (max-width: 768px) { .col-md-6 { flex: 0 0 100%; max-width: 100%; } }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server" class="app-container">
+        <asp:ScriptManager runat="server" />
+        <!-- Main Content Wrapper -->
+        <div class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <button type="button" class="mobile-menu-btn" onclick="toggleMobileMenu();">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-brand" style="margin-right: 30px;">
+                    <img src="nilajobslogo.png" alt="Nila Jobs" style="height: 55px; object-fit: contain;" />
+                </div>
+                <nav class="topbar-nav" id="topbarNav">
+                    <a href="JobRegister.aspx" class='nav-item <%= If(Request.Url.AbsolutePath.ToLower().Contains("jobregister.aspx"), "active", "") %>'>
+                        <i class="fas fa-users"></i> Candidates
+                    </a>
+                    <div class="nav-item dropdown">
+                        <span class="dropdown-toggle" style="cursor: pointer; display: flex; align-items: center;"><i class="fas fa-building" style="margin-right: 0.5rem;"></i> Employer <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 0.3em;"></i></span>
+                        <div class="dropdown-menu">
+                            <a href="EmployerRegister.aspx" class="dropdown-item">Registered Employers</a>
+                            <a href="EmployerAdd.aspx" class="dropdown-item">Add New Employer</a>
+                            <a href="JobAdd.aspx" class="dropdown-item">Create a Job</a>
+                        </div>
+                    </div>
+                    <a href="PostingJob.aspx" class='nav-item <%= If(Request.Url.AbsolutePath.ToLower().Contains("postingjob.aspx"), "active", "") %>'>
+                        <i class="fas fa-briefcase"></i> Posted Jobs
+                    </a>
+                </nav>
+                <script>
+                    function toggleMobileMenu() {
+                        var nav = document.getElementById('topbarNav');
+                        nav.classList.toggle('show');
+                    }
+                </script>
+                <div style="flex: 1;"></div>
+                <asp:LinkButton ID="btnLogout" runat="server" CssClass="logout-btn" OnClick="btnLogout_Click">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </asp:LinkButton>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-area">
+                <asp:ContentPlaceHolder id="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </main>
+        </div>
+
+    
+<!-- Add Job Post Modal -->
+    
+    <style>
+        /* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: var(--surface);
+    width: 90%;
+    max-width: 600px;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-overlay.active .modal-content {
+    transform: translateY(0);
+}
+
+.modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-btn:hover {
+    color: var(--text-primary);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.detail-section {
+    margin-bottom: 1.5rem;
+}
+
+.detail-section:last-child {
+    margin-bottom: 0;
+}
+
+.detail-title {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.detail-value {
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* Mobile Responsive Header */
+.mobile-menu-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    margin-right: 1rem;
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        padding: 0 1.5rem;
+    }
+    
+    .mobile-menu-btn {
+        display: block;
+    }
+    
+    .topbar-nav {
+        display: none;
+        position: absolute;
+        top: 90px;
+        left: 0;
+        width: 100%;
+        background: var(--surface);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        gap: 1rem;
+        z-index: 99;
+    }
+    
+    .topbar-nav.show {
+        display: flex;
+    }
+
+    .dropdown-menu {
+        position: static;
+        box-shadow: none;
+        border: none;
+        padding-left: 1rem;
+        background: transparent;
+        min-width: 100%;
+    }
+}
+
+
+/* Modal Styles */
+        .custom-modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .custom-modal-content { background-color: #fff; margin: 5% auto; padding: 25px; border-radius: 8px; width: 90%; max-width: 900px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .custom-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 15px; margin-bottom: 20px; }
+        .custom-modal-header h3 { margin: 0; font-size: 1.5rem; color: #333; }
+        .close-btn { font-size: 1.5rem; font-weight: bold; color: #aaa; cursor: pointer; border: none; background: transparent; }
+        .close-btn:hover { color: #333; }
+        .form-section { border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 20px; margin-top: 30px; }
+        .form-section h4 { color: #0056b3; margin: 0; font-size: 1.2rem; }
+        .row { display: flex; flex-wrap: wrap; margin-right: -10px; margin-left: -10px; }
+        .col-md-6 { flex: 0 0 50%; max-width: 50%; padding-right: 10px; padding-left: 10px; box-sizing: border-box; margin-bottom: 15px; }
+        .col-md-12 { flex: 0 0 100%; max-width: 100%; padding-right: 10px; padding-left: 10px; box-sizing: border-box; margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; color: #555; }
+        .form-group .mandatory { color: red; }
+        .form-control-custom { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .form-control-custom:focus { border-color: #0056b3; outline: none; }
+        .action-btns { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+        
+        .table-job { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .table-job th, .table-job td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .table-job th { background-color: #f8f9fa; font-weight: bold; color: #333; }
+        .table-job td { font-size: 0.95rem; }
+        
+        @media (max-width: 768px) { .col-md-6 { flex: 0 0 100%; max-width: 100%; } }
+    </style>
+<div id="globalAddJobModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h3>Post a New Job</h3>
+                <button type="button" class="close-btn" onclick="toggleGlobalJobModal(false, false)">&times;</button>
+            </div>
+            <div class="custom-modal-body">
+                <div id="addJobForm">
+                    <div class="form-section" style="margin-top: 0 !important; padding-top: 0 !important; border-bottom: none; margin-bottom: 5px;">
+                        <h4 style="margin-top: 0; margin-bottom: 0;">Job Details</h4>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <label>Employer Name <span class="mandatory">*</span></label>
+                            <select id="globalEmployerName" class="form-control-custom">
+                                <option value="">Select Employer</option>
+                                <!-- Dynamic loading -->
+                            </select>
+                            <p class="error-msg" id="err-globalEmployerName" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <label>Job Title <span class="mandatory">*</span></label>
+                            <input type="text" id="global_jobTitle" class="form-control-custom" placeholder="e.g. Senior Software Engineer" />
+                            <p class="error-msg" id="err-global_jobTitle" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Job Description <span class="mandatory">*</span></label>
+                            <textarea id="global_jobDescription" class="form-control-custom" rows="4" placeholder="Job responsibilities, expectations..."></textarea>
+                            <p class="error-msg" id="err-global_jobDescription" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Employment Type <span class="mandatory">*</span></label>
+                            <select id="global_jobType" class="form-control-custom">
+                                <option value="">Select Type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Freelance">Freelance</option>
+                            </select>
+                            <p class="error-msg" id="err-global_jobType" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Industry <span class="mandatory">*</span></label>
+                            <select id="global_jobIndustry" class="form-control-custom" onchange="populateGlobalRoles()">
+                                <option value="">Select Industry</option>
+                            </select>
+                            <p class="error-msg" id="err-global_jobIndustry" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Department / Role <span class="mandatory">*</span></label>
+                            <select id="global_jobRole" class="form-control-custom">
+                                <option value="">Select Department / Role</option>
+                            </select>
+                            <p class="error-msg" id="err-global_jobRole" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Job Location <span class="mandatory">*</span></label>
+                            <input type="text" id="global_jobLocation" class="form-control-custom" placeholder="e.g. Chennai / Remote" />
+                            <p class="error-msg" id="err-global_jobLocation" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label>District <span class="mandatory">*</span></label>
+                            <select id="global_jobDistrict" class="form-control-custom" onchange="globalPopulateTaluks()">
+                                <option value="">Select District</option>
+                            </select>
+                            <p class="error-msg" id="err-global_jobDistrict" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Taluk</label>
+                            <select id="global_jobTaluk" class="form-control-custom">
+                                <option value="">Select Taluk</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label>Working Time</label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="time" id="global_shiftStart" step="900" class="form-control-custom" />
+                                <span>to</span>
+                                <input type="time" id="global_shiftEnd" step="900" class="form-control-custom" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>Requirements</h4>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label>Experience Required <span class="mandatory">*</span></label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="number" id="global_expMin" class="form-control-custom" placeholder="Min (e.g. 1)" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="if(this.value < 0) this.value = 0;" />
+                                <span>to</span>
+                                <input type="number" id="global_expMax" class="form-control-custom" placeholder="Max (e.g. 3)" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="if(this.value < 0) this.value = 0;" />
+                            </div>
+                            <p class="error-msg" id="err-global_expMin" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                            <p class="error-msg" id="err-global_expMax" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Salary Package (Monthly) <span class="mandatory">*</span></label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="number" id="global_salaryMin" class="form-control-custom" placeholder="Min (Rs.)" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="if(this.value < 0) this.value = 0;" />
+                                <span>to</span>
+                                <input type="number" id="global_salaryMax" class="form-control-custom" placeholder="Max (Rs.)" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57" oninput="if(this.value < 0) this.value = 0;" />
+                            </div>
+                            <p class="error-msg" id="err-global_salaryMin" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                            <p class="error-msg" id="err-global_salaryMax" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Benefits</label>
+                            <input type="text" id="global_benefits" class="form-control-custom" placeholder="e.g. PF, ESI, Transport" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>No. of Vacancies <span class="mandatory">*</span></label>
+                            <input type="number" id="global_vacancies" class="form-control-custom" placeholder="e.g. 5" min="1" />
+                            <p class="error-msg" id="err-global_vacancies" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label>Age limit</label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <select id="global_ageMin" class="form-control-custom" onchange="if(document.getElementById('ageMax').value && parseInt(this.value) > parseInt(document.getElementById('ageMax').value)) document.getElementById('ageMax').value = this.value;">
+                                    <option value="">From</option>
+                                </select>
+                                <span>to</span>
+                                <select id="global_ageMax" class="form-control-custom" onchange="if(document.getElementById('ageMin').value && parseInt(this.value) < parseInt(document.getElementById('ageMin').value)) document.getElementById('ageMin').value = this.value;">
+                                    <option value="">To</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Qualification <span class="mandatory">*</span></label>
+                            <select id="global_qualification" class="form-control-custom">
+                                <option value="">Select Qualification</option>
+                                <option value="10th">10th</option>
+                                <option value="12th">12th</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="UG Degree">UG Degree</option>
+                                <option value="PG Degree">PG Degree</option>
+                                <option value="Any Degree">Any Degree</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <p class="error-msg" id="err-global_qualification" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Computer Knowledge</label>
+                            <input type="text" id="global_computerQualification" class="form-control-custom" placeholder="e.g. MS Office, Tally" />
+                        </div>
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Skills Required <span class="mandatory">*</span></label>
+                            <textarea id="global_skillsRequired" rows="2" class="form-control-custom" placeholder="e.g. Good Communication"></textarea>
+                            <p class="error-msg" id="err-global_skillsRequired" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Mobile</label>
+                            <input type="text" id="global_mobile" class="form-control-custom" maxlength="10" placeholder="Contact Mobile" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>WhatsApp No</label>
+                            <input type="text" id="global_whatsapp" class="form-control-custom" maxlength="10" placeholder="WhatsApp Number" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Contact Time</label>
+                            <input type="text" id="global_contactTime" class="form-control-custom" placeholder="e.g. 10 AM to 5 PM" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Last Date to Apply <span class="mandatory">*</span></label>
+                            <input type="date" id="global_lastDate" class="form-control-custom" />
+                            <p class="error-msg" id="err-global_lastDate" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="action-btns" style="display: flex; flex-direction: row; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 20px;">
+                        <button type="button" onclick="toggleGlobalJobModal(false, false)" style="width: auto !important; flex: 0 0 auto !important; display: inline-block !important; padding: 8px 16px !important; border-radius: 4px; border: 1px solid #ccc; cursor: pointer; background-color: #f8f9fa; color: #333; min-width: 100px; font-weight: bold;">Cancel</button>
+                        <button type="button" onclick="if(validateGlobalJobForm()) { alert('Form submitted! Dynamic integration will be done by backend team.'); toggleGlobalJobModal(false, false); }" style="width: auto !important; flex: 0 0 auto !important; display: inline-block !important; background-color: #0056b3 !important; color: white !important; padding: 8px 16px !important; border-radius: 4px; border: none; cursor: pointer; min-width: 120px; font-weight: bold;">Submit Job</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+        const globalJobCategories = {
+          "Manufacturing & Engineering": [
+            "Mechanical Engineer", "Electrical Engineer", "Civil Engineer", "Production Engineer",
+            "Maintenance Technician", "CNC Operator", "Machine Operator", "Quality Inspector",
+            "AutoCAD Designer", "Safety Officer", "Production Operator", "Lathe Machine Operator",
+            "Assembly Line Worker", "Factory Worker", "Production Supervisor", "Quality Control Executive",
+            "Warehouse Associate", "Store Keeper", "Packaging Executive", "Forklift Operator",
+            "Inventory Executive", "Mechanical Technician", "Electrical Technician", "Welder",
+            "Fitter", "Turner", "Tool & Die Maker", "Boiler Operator", "Shift Incharge",
+            "Industrial Engineer", "Plant Supervisor", "Factory Manager", "Dispatch Executive",
+            "Loading & Unloading Staff"
+          ],
+          "Automobile Industry": [
+            "Service Advisor", "Automobile Technician", "Two-Wheeler Mechanic", "Car Mechanic",
+            "Spare Parts Executive", "Vehicle Inspector"
+          ],
+          "Telecalling Industry": [
+            "Sales-Based Telecalling (Outbound)", "Telecaller (Sales Executive)", "Telesales Executive",
+            "Outbound Sales Associate", "Lead Generation Executive", "Telemarketing Executive",
+            "Loan Sales Executive (Banking/Fintech)", "Insurance Sales Telecaller", "Credit Card Sales Executive",
+            "Real Estate Telecaller", "Education Counsellor (Sales Calls)", "Customer Support (Inbound)",
+            "Customer Care Executive", "Call Center Agent", "Inbound Support Executive",
+            "Technical Support Associate (Voice)", "Customer Service Representative (CSR)",
+            "Help Desk Executive", "Banking Customer Support Executive", "Verification & Process Jobs",
+            "Data Verification Executive", "Collection Executive (Loan/EMI follow-up)",
+            "KYC Verification Caller", "Appointment Setter", "Survey Executive", "Quality Assurance (Call Monitoring)"
+          ],
+          "Textile & Garment Industry": [
+            "Textile Supervisor", "Textile Designer", "Garment Production Executive", "Tailor",
+            "Sewing Machine Operator", "Cutting Master", "Pattern Maker", "Embroidery Operator",
+            "Knitting Machine Operator", "Dyeing Operator", "Printing Operator", "Quality Checker",
+            "Fabric Inspector", "Ironing Staff", "Packing Staff", "Garment Merchandiser",
+            "Sampling Coordinator", "Textile Engineer", "Spinning Mill Operator", "Weaving Machine Operator",
+            "Export Documentation Executive", "Fashion Designer", "Boutique Staff", "Garment Store Assistant",
+            "Production Helper"
+          ],
+          "Telecom Engineering": [
+            "RF Engineer", "Network Engineer", "Telecom Field Engineer", "NOC Engineer (Network Operations Center)",
+            "Fiber Optic Engineer", "5G Engineer", "OSS/BSS Engineer", "Technical Support Engineer",
+            "Telecom Project Manager"
+          ],
+          "Media & Creative": [
+            "Graphic Designer", "Video Editor", "Photographer", "Content Writer", "Animator", "YouTube Editor"
+          ],
+          "Construction & Real Estate": [
+            "Site Engineer", "Architect", "Interior Designer", "Mason", "Electrician", "Plumber",
+            "Welder", "Carpenter", "Construction Supervisor"
+          ],
+          "Retail & Shopping": [
+            "Store Manager", "Sales Associate", "Billing Executive", "Visual Merchandiser", "Retail Supervisor"
+          ],
+          "Healthcare & Medical": [
+            "Staff Nurse", "Lab Technician", "Pharmacist", "Medical Coder", "Medical Representative",
+            "Physiotherapist", "Hospital Administrator", "Ward Assistant", "Caretaker"
+          ],
+          "Education & Training": [
+            "Teacher", "School Coordinator", "Tuition Teacher", "Spoken English Trainer", "Computer Instructor",
+            "IELTS Trainer", "College Professor", "Lecturer", "Assistant Professor", "Associate Professor",
+            "Teaching Faculty", "Polytechnic Lecturer", "School Principal", "CBSE School Principal",
+            "Matriculation School Principal", "State Board School Principal", "Higher Secondary School Principal",
+            "Primary School Principal", "Montessori School Principal", "International School Principal",
+            "Arts & Science College Principal", "Engineering College Principal", "Polytechnic College Principal",
+            "Nursing College Principal", "Pharmacy College Principal", "MBA College Principal", "Law College Principal"
+          ],
+          "Sales & Marketing": [
+            "Sales Executive", "Marketing Executive", "Business Development Executive", "Field Sales Officer",
+            "Area Sales Manager", "Territory Sales Officer", "Digital Marketing Specialist", "SEO Analyst",
+            "Social Media Manager", "Brand Promoter", "E-commerce Executive"
+          ],
+          "BPO & Customer Support": [
+            "Customer Support Executive", "Voice Process Executive", "Non-Voice Process Executive",
+            "Chat Support Agent", "Telecaller", "International BPO Executive", "Technical Support Associate"
+          ],
+          "HR & Administration": [
+            "HR Executive", "Recruiter", "Payroll Executive", "Office Administrator", "Front Office Executive",
+            "Receptionist", "Operations Executive"
+          ],
+          "Hotel & Restaurant": [
+            "Chef", "Cook", "Hotel Manager", "Steward", "Waiter", "Housekeeping Staff", "Barista", "Kitchen Helper"
+          ],
+          "Logistics & Warehouse": [
+            "Delivery Executive", "Warehouse Associate", "Picker/Packer", "Logistics Coordinator", "Store Keeper",
+            "Inventory Executive", "Forklift Operator", "Driver"
+          ],
+          "Agriculture & Rural Jobs": [
+            "Farm Supervisor", "Dairy Farm Worker", "Poultry Farm Assistant", "Agricultural Officer"
+          ],
+          "Banking & Finance": [
+            "Accountant", "Financial Analyst", "Bank Clerk", "Relationship Manager", "Loan Officer",
+            "Insurance Advisor", "GST Executive", "Auditor", "Collection Executive", "Cashier"
+          ],
+          "IT & Software Jobs": [
+            "Software Developer", "Full Stack Developer", "Frontend Developer", "Backend Developer",
+            "Mobile App Developer", "UI/UX Designer", "Data Analyst", "Data Scientist", "AI/ML Engineer",
+            "DevOps Engineer", "Cloud Engineer", "Cybersecurity Analyst", "QA/Test Engineer",
+            "System Administrator", "Network Engineer", "Technical Support Executive"
+          ],
+          "Electronics Industry": [
+            "Core Electronics Engineering", "Electronics Design Engineer", "Analog Design Engineer",
+            "Digital Design Engineer", "Embedded Systems Engineer", "PCB Design Engineer", "VLSI Engineer",
+            "FPGA Engineer", "ASIC Design Engineer", "Hardware Engineer", "Power Electronics Engineer",
+            "Control Systems Engineer", "Signal Processing Engineer"
+          ],
+          "Tourism & Travel": [
+            "Travel Agencies & Tour Operations", "Travel Consultant", "Travel Agent", "Tour Coordinator",
+            "Holiday Planner", "Ticketing Executive", "Visa Documentation Executive", "International Tour Manager",
+            "Domestic Tour Executive", "Travel Sales Executive", "Corporate Travel Consultant",
+            "Airlines & Aviation Jobs", "Cabin Crew (Flight Attendant)", "Ground Staff Executive",
+            "Airport Customer Service Agent", "Flight Dispatcher", "Airline Ticketing Staff",
+            "Baggage Handling Agent", "Aviation Security Officer", "Load & Trim Officer", "Hotels & Hospitality",
+            "Front Office Executive / Receptionist", "Hotel Manager", "Guest Relations Executive",
+            "Housekeeping Supervisor", "Concierge", "Food & Beverage Manager", "Reservation Executive",
+            "Banquet Coordinator", "Cruise & Luxury Travel", "Cruise Staff / Hospitality Crew",
+            "Cruise Tour Coordinator", "Entertainment Staff (Cruise)", "Luxury Travel Consultant", "Expedition Guide"
+          ]
+        };
+
+        
+        const globalTaluksData = {
+  "Ariyalur": [
+    "Ariyalur",
+    "Sendurai",
+    "Udayarpalayam",
+    "Andimadam"
+  ],
+  "Coimbatore": [
+    "Coimbatore South",
+    "Madukkarai",
+    "Perur",
+    "Sulur",
+    "Coimbatore North",
+    "Annur",
+    "Mettupalayam",
+    "Pollachi",
+    "Anaimalai",
+    "Kinathukadavu",
+    "Valparai"
+  ],
+  "Chennai": [
+    "Ambattur",
+    "Aminjikarai",
+    "Ayanavaram",
+    "Egmore",
+    "Kolathur",
+    "Maduravoyal",
+    "Mambalam",
+    "Madhavaram",
+    "Perambur",
+    "Purasawalkam",
+    "Tiruvottiyur",
+    "Tondiarpet",
+    "Alandur",
+    "Guindy",
+    "Mylapore",
+    "Sholinganallur"
+  ],
+  "Chengalpattu": [
+    "Chengalpattu",
+    "Thiruporur",
+    "Tirukalukundram",
+    "Tambaram",
+    "Pallavaram",
+    "Vandalur",
+    "Madurantakam",
+    "Cheyyur"
+  ],
+  "Cuddalore": [
+    "Bhuvanagiri",
+    "Chidambaram",
+    "Cuddalore",
+    "Kattumannarkoil",
+    "Kurinjipadi",
+    "Panruti",
+    "Srimushnam",
+    "Thittakudi",
+    "Veppur",
+    "Virudhachalam"
+  ],
+  "Dharmapuri": [
+    "Dharmapuri",
+    "Nallampalli",
+    "Palacode",
+    "Karimangalam",
+    "Pennagaram",
+    "Harur",
+    "Pappireddipatti",
+    "Eriyur"
+  ],
+  "Dindigul": [
+    "Dindigul East",
+    "Dindigul West",
+    "Athoor",
+    "Gujiliamparai",
+    "Kodaikanal",
+    "Natham",
+    "Nilakkottai",
+    "Oddanchatram",
+    "Palani",
+    "Vedasandur"
+  ],
+  "Erode": [
+    "Erode",
+    "Perundurai",
+    "Modakkurichi",
+    "Kodumudi",
+    "Gobichettipalayam",
+    "Sathyamangalam",
+    "Bhavani",
+    "Anthiyur",
+    "Thalavadi",
+    "Nambiyur"
+  ],
+  "Kallakurichi": [
+    "Kallakurichi",
+    "Sankarapuram",
+    "Chinnasalem",
+    "Kalvarayan Hills",
+    "Vanapuram",
+    "Tirukoilur",
+    "Ulundurpet"
+  ],
+  "Kanchipuram": [
+    "Kancheepuram",
+    "Uthiramerur",
+    "Walajabad",
+    "Sriperumbudur",
+    "Kundrathur"
+  ],
+  "Kanyakumari": [
+    "Agasteeswaram",
+    "Thovalai",
+    "Kalkulam",
+    "Vilavancode",
+    "Thiruvattar",
+    "Killiyoor"
+  ],
+  "Karur": [
+    "Karur",
+    "Aravakurichi",
+    "Manmangalam",
+    "Pugalur",
+    "Kulithalai",
+    "Krishnarayapuram",
+    "Kadavur"
+  ],
+  "Krishnagiri": [
+    "Krishnagiri",
+    "Bargur",
+    "Pochampalli",
+    "Uthangarai",
+    "Hosur",
+    "Anchetty",
+    "Denkanikottai",
+    "Shoolagiri",
+    "Thally"
+  ],
+  "Madurai": [
+    "Madurai North",
+    "Madurai West",
+    "Madurai East",
+    "Madurai South",
+    "Vadipatti",
+    "Melur",
+    "Usilampatti",
+    "Peraiyur",
+    "Thirumangalam",
+    "Thirupparankundram",
+    "Kallikudi"
+  ],
+  "Mayiladuthurai": [
+    "Mayiladuthurai",
+    "Kuthalam",
+    "Sirkali",
+    "Tharangambadi"
+  ],
+  "Nagapattinam": [
+    "Nagapattinam",
+    "Vedaranyam",
+    "Thirukkuvalai",
+    "Kilvelur"
+  ],
+  "Namakkal": [
+    "Namakkal",
+    "Rasipuram",
+    "Tiruchengode",
+    "Paramathi Velur",
+    "Sendamangalam",
+    "Kumarapalayam",
+    "Kolli Hills",
+    "Mohanur"
+  ],
+  "Nilgiris": [
+    "Ooty",
+    "Kundah",
+    "Coonoor",
+    "Kotagiri",
+    "Gudalur",
+    "Pandalur"
+  ],
+  "Perambalur": [
+    "Perambalur",
+    "Kunnam",
+    "Veppanthattai",
+    "Alathur"
+  ],
+  "Pudukkottai": [
+    "Alangudi",
+    "Aranthangi",
+    "Avudaiyarkoil",
+    "Gandarvakottai",
+    "Illuppur",
+    "Karambakkudi",
+    "Kulathur",
+    "Manamelkudi",
+    "Ponnamaravathi",
+    "Pudukkottai",
+    "Thirumayam",
+    "Viralimalai"
+  ],
+  "Ramanathapuram": [
+    "Ramanathapuram",
+    "Rameswaram",
+    "Tiruvadanai",
+    "Keelakarai",
+    "Rajasingamangalam",
+    "Paramakudi",
+    "Mudukulathur",
+    "Kamuthi",
+    "Kadaladi"
+  ],
+  "Ranipet": [
+    "Arcot",
+    "Kalavai",
+    "Walajapet",
+    "Sholinghur",
+    "Arakkonam",
+    "Nemili"
+  ],
+  "Salem": [
+    "Salem",
+    "Salem West",
+    "Salem South",
+    "Yercaud",
+    "Valapady",
+    "Attur",
+    "Pethanaickenpalayam",
+    "Gangavalli",
+    "Thalaivasal",
+    "Sankari",
+    "Edapadi",
+    "Mettur",
+    "Omalur",
+    "Kadayampatti"
+  ],
+  "Sivaganga": [
+    "Sivagangai",
+    "Manamadurai",
+    "Kalaiyarkovil",
+    "Thiruppuvanam",
+    "Ilayangudi",
+    "Devakottai",
+    "Karaikudi",
+    "Tiruppathur",
+    "Singampunari"
+  ],
+  "Tenkasi": [
+    "Alangulam",
+    "Kadayanallur",
+    "Sankarankoil",
+    "Shencottai",
+    "Sivagiri",
+    "Tenkasi",
+    "Tiruvengadam",
+    "Veerakeralampudur"
+  ],
+  "Thanjavur": [
+    "Thanjavur",
+    "Budalur",
+    "Kumbakonam",
+    "Orathanadu",
+    "Papanasam",
+    "Pattukkottai",
+    "Peravurani",
+    "Thiruvaiyaru",
+    "Thiruvidaimarudur",
+    "Thiruvonam"
+  ],
+  "Theni": [
+    "Andipatti",
+    "Bodinayakanur",
+    "Periyakulam",
+    "Theni",
+    "Uthamapalayam"
+  ],
+  "Thoothukudi": [
+    "Thoothukudi",
+    "Srivaikuntam",
+    "Tiruchendur",
+    "Sathankulam",
+    "Eral",
+    "Kovilpatti",
+    "Ettayapuram",
+    "Vilathikulam",
+    "Ottapidaram",
+    "Kayatharu"
+  ],
+  "Trichy": [
+    "Lalgudi",
+    "Manachanallur",
+    "Manapparai",
+    "Marungapuri",
+    "Musiri",
+    "Srirangam",
+    "Thiruverumbur",
+    "Thottiyam",
+    "Thuraiyur",
+    "Trichy East",
+    "Trichy West"
+  ],
+  "Tirunelveli": [
+    "Ambasamudram",
+    "Cheranmahadevi",
+    "Manur",
+    "Nanguneri",
+    "Palayamkottai",
+    "Radhapuram",
+    "Tisaiyanvilai",
+    "Tirunelveli"
+  ],
+  "Tirupattur": [
+    "Tirupattur",
+    "Natrampalli",
+    "Vaniyambadi",
+    "Ambur"
+  ],
+  "Tiruppur": [
+    "Tiruppur North",
+    "Tiruppur South",
+    "Avinashi",
+    "Uthukuli",
+    "Palladam",
+    "Dharapuram",
+    "Kangeyam",
+    "Udumalaipettai",
+    "Madathukulam"
+  ],
+  "Tiruvallur": [
+    "Tiruvallur",
+    "Avadi",
+    "Poonamallee",
+    "Uthukottai",
+    "Ponneri",
+    "Gummidipoondi",
+    "Tiruttani",
+    "Pallipet",
+    "R.K. Pet"
+  ],
+  "Tiruvannamalai": [
+    "Tiruvannamalai",
+    "Chengam",
+    "Thandarampattu",
+    "Kilpennathur",
+    "Cheyyar",
+    "Vandavasi",
+    "Chetpet",
+    "Vembakkam",
+    "Arni",
+    "Polur",
+    "Kalasapakkam",
+    "Jamunamarathur"
+  ],
+  "Tiruvarur": [
+    "Tiruvarur",
+    "Kudavasal",
+    "Nannilam",
+    "Valangaiman",
+    "Mannargudi",
+    "Thiruthuraipoondi",
+    "Needamangalam",
+    "Koothanallur",
+    "Muthupettai"
+  ],
+  "Vellore": [
+    "Vellore",
+    "Katpadi",
+    "Anaicut",
+    "Gudiyatham",
+    "Peranambattu",
+    "K.V. Kuppam"
+  ],
+  "Viluppuram": [
+    "Gingee",
+    "Kandachipuram",
+    "Marakkanam",
+    "Melmalayanur",
+    "Thiruvennainallur",
+    "Tindivanam",
+    "Vanur",
+    "Vikravandi",
+    "Viluppuram"
+  ],
+  "Virudhunagar": [
+    "Aruppukottai",
+    "Kariapatti",
+    "Rajapalayam",
+    "Sattur",
+    "Sivakasi",
+    "Srivilliputhur",
+    "Tiruchuli",
+    "Vembakottai",
+    "Wathirairuppu"
+  ]
+};
+
+        function populateGlobalJobTaluks() {
+            const dist = document.getElementById('globalJobDistrict').value;
+            const talukSelect = document.getElementById('globalJobTaluk');
+            talukSelect.innerHTML = '<option value="">Select Taluk</option>';
+            if (dist && globalTaluksData[dist]) {
+                globalTaluksData[dist].sort().forEach(t => {
+                    talukSelect.add(new Option(t, t));
+                });
+            }
+        }
+
+        function toggleGlobalJobModal(show, showEmployerSelect) {
+            document.getElementById('globalAddJobModal').style.display = show ? 'block' : 'none';
+            const empGroup = document.getElementById('employerSelectGroup');
+            if (empGroup) {
+                empGroup.style.display = showEmployerSelect ? 'flex' : 'none';
+                document.getElementById('globalJobEmployer').required = !!showEmployerSelect;
+            }
+
+            if (show) {
+                const indSelect = document.getElementById('globalJobIndustry');
+                if (indSelect.options.length <= 1) {
+                    for (const ind in globalJobCategories) {
+                        indSelect.add(new Option(ind, ind));
+                    }
+                }
+                
+                const distSelect = document.getElementById('globalJobDistrict');
+                if (distSelect && distSelect.options.length <= 2) {
+                    // Remove the hardcoded "Chennai" and "Other" options first
+                    distSelect.innerHTML = '<option value="">Select District</option>';
+                    Object.keys(globalTaluksData).sort().forEach(d => {
+                        distSelect.add(new Option(d, d));
+                    });
+                }
+            }
+        }
+
+        function populateGlobalRoles() {
+            const ind = document.getElementById('globalJobIndustry').value;
+            const roleSelect = document.getElementById('globalJobRole');
+            roleSelect.innerHTML = '<option value="">Select Department / Role</option>';
+            if (ind && globalJobCategories[ind]) {
+                globalJobCategories[ind].forEach(role => {
+                    roleSelect.add(new Option(role, role));
+                });
+            }
+        }
+    </script>
+
+
+    <div id="globalAddJobModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h3>Post a New Job</h3>
+                <button type="button" class="close-btn" onclick="globalToggleJobModal(false)">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <asp:UpdatePanel ID="upnlJobPost" runat="server">
+                    <ContentTemplate>
+                        
+                    <div class="form-section">
+                        <h4>Job Details</h4>
+                    </div>
+                    <div class="row">
+                        
+                        <div class="col-md-12 form-group" id="employerSelectGroup" style="display: none;">
+                            <label>Employer Name <span class="mandatory">*</span></label>
+                            <select id="globalJobEmployer" class="form-control-custom">
+                                <option value="">Select Employer</option>
+                            </select>
+                        </div>
+                        
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Job Title <span class="mandatory">*</span></label>
+                            <input type="text" id="globalJobTitle" class="form-control-custom" placeholder="e.g. Senior Software Engineer" />
+                            <p class="error-msg" id="err-globalJobTitle" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Job Description <span class="mandatory">*</span></label>
+                            <textarea id="globalJobDescription" class="form-control-custom" rows="4" placeholder="Job responsibilities, expectations..."></textarea>
+                            <p class="error-msg" id="err-globalJobDescription" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Employment Type <span class="mandatory">*</span></label>
+                            <select id="globalJobType" class="form-control-custom">
+                                <option value="">Select Type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Freelance">Freelance</option>
+                            </select>
+                            <p class="error-msg" id="err-globalJobType" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Industry <span class="mandatory">*</span></label>
+                            <select id="globalJobIndustry" class="form-control-custom" onchange="populateGlobalRoles()">
+                                <option value="">Select Industry</option>
+                            </select>
+                            <p class="error-msg" id="err-globalJobIndustry" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Department / Role <span class="mandatory">*</span></label>
+                            <select id="globalJobRole" class="form-control-custom">
+                                <option value="">Select Department / Role</option>
+                            </select>
+                            <p class="error-msg" id="err-globalJobRole" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Job Location <span class="mandatory">*</span></label>
+                            <input type="text" id="globalJobLocation" class="form-control-custom" placeholder="e.g. Chennai / Remote" />
+                            <p class="error-msg" id="err-globalJobLocation" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label>District <span class="mandatory">*</span></label>
+                            <select id="globalJobDistrict" class="form-control-custom" onchange="populateGlobalJobTaluks()">
+                                <option value="">Select District</option>
+                            </select>
+                            <p class="error-msg" id="err-globalJobDistrict" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Taluk</label>
+                            <select id="globalJobTaluk" class="form-control-custom">
+                                <option value="">Select Taluk</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-12 form-group" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <label style="margin: 0; min-width: 100px;">Shift Timings</label>
+                            <input type="time" id="globalShiftStart" step="900" class="form-control-custom" style="width: auto;" />
+                            <span>to</span>
+                            <input type="time" id="globalShiftEnd" step="900" class="form-control-custom" style="width: auto;" />
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>Requirements</h4>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label>Experience Required <span class="mandatory">*</span></label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="number" id="globalExpMin" class="form-control-custom" placeholder="Min (e.g. 1)" min="0" />
+                                <span>to</span>
+                                <input type="number" id="globalExpMax" class="form-control-custom" placeholder="Max (e.g. 3)" min="0" />
+                            </div>
+                            <p class="error-msg" id="err-globalExpMin" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                            <p class="error-msg" id="err-globalExpMax" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Salary Package (Monthly) <span class="mandatory">*</span></label>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="globalSalaryMin" class="form-control-custom" placeholder="Min" />
+                                <span>to</span>
+                                <input type="text" id="globalSalaryMax" class="form-control-custom" placeholder="Max" />
+                            </div>
+                            <p class="error-msg" id="err-globalSalaryMin" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                            <p class="error-msg" id="err-globalSalaryMax" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Benefits</label>
+                            <input type="text" id="globalBenefits" class="form-control-custom" placeholder="e.g. PF, ESI, Transport" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>No. of Vacancies <span class="mandatory">*</span></label>
+                            <input type="number" id="globalVacancies" class="form-control-custom" placeholder="e.g. 5" min="1" />
+                            <p class="error-msg" id="err-globalVacancies" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label>Age limit</label>
+                            <input type="text" id="globalAgeLimit" class="form-control-custom" placeholder="e.g. 20-30 Years" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Qualification <span class="mandatory">*</span></label>
+                            <select id="globalQualification" class="form-control-custom">
+                                <option value="">Select Qualification</option>
+                                <option value="10th">10th</option>
+                                <option value="12th">12th</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="UG Degree">UG Degree</option>
+                                <option value="PG Degree">PG Degree</option>
+                                <option value="Any Degree">Any Degree</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <p class="error-msg" id="err-globalQualification" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Computer Knowledge</label>
+                            <input type="text" id="globalComputerQualification" class="form-control-custom" placeholder="e.g. MS Office, Tally" />
+                        </div>
+                        
+                        <div class="col-md-12 form-group">
+                            <label>Skills Required <span class="mandatory">*</span></label>
+                            <textarea id="globalSkillsRequired" rows="2" class="form-control-custom" placeholder="e.g. Good Communication"></textarea>
+                            <p class="error-msg" id="err-globalSkillsRequired" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Mobile</label>
+                            <input type="text" id="globalMobile" class="form-control-custom" maxlength="10" placeholder="Contact Mobile" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>WhatsApp No</label>
+                            <input type="text" id="globalWhatsapp" class="form-control-custom" maxlength="10" placeholder="WhatsApp Number" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Contact Time</label>
+                            <input type="text" id="globalContactTime" class="form-control-custom" placeholder="e.g. 10 AM to 5 PM" />
+                        </div>
+                        
+                        <div class="col-md-6 form-group">
+                            <label>Last Date to Apply <span class="mandatory">*</span></label>
+                            <input type="date" id="globalLastDate" class="form-control-custom" />
+                            <p class="error-msg" id="err-globalLastDate" style="color: red; font-size: 0.8rem; font-weight: bold; display: none; margin-top: 5px;"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="action-btns">
+                        <button type="button" class="btn btn-secondary" onclick="globalToggleJobModal(false)" style="padding: 10px 20px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">Cancel</button>
+                        <asp:Button ID="btnSaveJobGlobal" runat="server" Text="Save Job Post" OnClientClick="return globalValidateJobForm();" CssClass="btn btn-primary" style="background-color: #0056b3; color: white; padding: 10px 20px; border-radius: 4px; border: none; cursor: pointer;" />
+                    </div>
+                    
+                    </ContentTemplate>
+                </asp:UpdatePanel>
+            </div>
+        </div>
+    </div>
+    </form>
+
+<script>
+    const globalTaluksData = {"Ariyalur":["Ariyalur","Sendurai","Udayarpalayam","Andimadam"],"Coimbatore":["Coimbatore South","Madukkarai","Perur","Sulur","Coimbatore North","Annur","Mettupalayam","Pollachi","Anaimalai","Kinathukadavu","Valparai"],"Chennai":["Ambattur","Aminjikarai","Ayanavaram","Egmore","Kolathur","Maduravoyal","Mambalam","Madhavaram","Perambur","Purasawalkam","Tiruvottiyur","Tondiarpet","Alandur","Guindy","Mylapore","Sholinganallur"],"Chengalpattu":["Chengalpattu","Thiruporur","Tirukalukundram","Tambaram","Pallavaram","Vandalur","Madurantakam","Cheyyur"],"Cuddalore":["Bhuvanagiri","Chidambaram","Cuddalore","Kattumannarkoil","Kurinjipadi","Panruti","Srimushnam","Thittakudi","Veppur","Virudhachalam"],"Dharmapuri":["Dharmapuri","Nallampalli","Palacode","Karimangalam","Pennagaram","Harur","Pappireddipatti","Eriyur"],"Dindigul":["Dindigul East","Dindigul West","Athoor","Gujiliamparai","Kodaikanal","Natham","Nilakkottai","Oddanchatram","Palani","Vedasandur"],"Erode":["Erode","Perundurai","Modakkurichi","Kodumudi","Gobichettipalayam","Sathyamangalam","Bhavani","Anthiyur","Thalavadi","Nambiyur"],"Kallakurichi":["Kallakurichi","Sankarapuram","Chinnasalem","Kalvarayan Hills","Vanapuram","Tirukoilur","Ulundurpet"],"Kanchipuram":["Kancheepuram","Uthiramerur","Walajabad","Sriperumbudur","Kundrathur"],"Kanyakumari":["Agasteeswaram","Thovalai","Kalkulam","Vilavancode","Thiruvattar","Killiyoor"],"Karur":["Karur","Aravakurichi","Manmangalam","Pugalur","Kulithalai","Krishnarayapuram","Kadavur"],"Krishnagiri":["Krishnagiri","Bargur","Pochampalli","Uthangarai","Hosur","Anchetty","Denkanikottai","Shoolagiri","Thally"],"Madurai":["Madurai North","Madurai West","Madurai East","Madurai South","Vadipatti","Melur","Usilampatti","Peraiyur","Thirumangalam","Thirupparankundram","Kallikudi"],"Mayiladuthurai":["Mayiladuthurai","Kuthalam","Sirkali","Tharangambadi"],"Nagapattinam":["Nagapattinam","Vedaranyam","Thirukkuvalai","Kilvelur"],"Namakkal":["Namakkal","Rasipuram","Tiruchengode","Paramathi Velur","Sendamangalam","Kumarapalayam","Kolli Hills","Mohanur"],"Nilgiris":["Ooty","Kundah","Coonoor","Kotagiri","Gudalur","Pandalur"],"Perambalur":["Perambalur","Kunnam","Veppanthattai","Alathur"],"Pudukkottai":["Alangudi","Aranthangi","Avudaiyarkoil","Gandarvakottai","Illuppur","Karambakkudi","Kulathur","Manamelkudi","Ponnamaravathi","Pudukkottai","Thirumayam","Viralimalai"],"Ramanathapuram":["Ramanathapuram","Rameswaram","Tiruvadanai","Keelakarai","Rajasingamangalam","Paramakudi","Mudukulathur","Kamuthi","Kadaladi"],"Ranipet":["Arcot","Kalavai","Walajapet","Sholinghur","Arakkonam","Nemili"],"Salem":["Salem","Salem West","Salem South","Yercaud","Valapady","Attur","Pethanaickenpalayam","Gangavalli","Thalaivasal","Sankari","Edapadi","Mettur","Omalur","Kadayampatti"],"Sivaganga":["Sivagangai","Manamadurai","Kalaiyarkovil","Thiruppuvanam","Ilayangudi","Devakottai","Karaikudi","Tiruppathur","Singampunari"],"Tenkasi":["Alangulam","Kadayanallur","Sankarankoil","Shencottai","Sivagiri","Tenkasi","Tiruvengadam","Veerakeralampudur"],"Thanjavur":["Thanjavur","Budalur","Kumbakonam","Orathanadu","Papanasam","Pattukkottai","Peravurani","Thiruvaiyaru","Thiruvidaimarudur","Thiruvonam"],"Theni":["Andipatti","Bodinayakanur","Periyakulam","Theni","Uthamapalayam"],"Thoothukudi":["Thoothukudi","Srivaikuntam","Tiruchendur","Sathankulam","Eral","Kovilpatti","Ettayapuram","Vilathikulam","Ottapidaram","Kayatharu"],"Tiruchirappalli":["Lalgudi","Manachanallur","Manapparai","Marungapuri","Musiri","Srirangam","Thiruverumbur","Thottiyam","Thuraiyur","Trichy East","Trichy West"],"Tirunelveli":["Ambasamudram","Cheranmahadevi","Manur","Nanguneri","Palayamkottai","Radhapuram","Tisaiyanvilai","Tirunelveli"],"Tirupattur":["Tirupattur","Natrampalli","Vaniyambadi","Ambur"],"Tiruppur":["Tiruppur North","Tiruppur South","Avinashi","Uthukuli","Palladam","Dharapuram","Kangeyam","Udumalaipettai","Madathukulam"],"Tiruvallur":["Tiruvallur","Avadi","Poonamallee","Uthukottai","Ponneri","Gummidipoondi","Tiruttani","Pallipet","R.K. Pet"],"Tiruvannamalai":["Tiruvannamalai","Chengam","Thandarampattu","Kilpennathur","Cheyyar","Vandavasi","Chetpet","Vembakkam","Arni","Polur","Kalasapakkam","Jamunamarathur"],"Tiruvarur":["Tiruvarur","Kudavasal","Nannilam","Valangaiman","Mannargudi","Thiruthuraipoondi","Needamangalam","Koothanallur","Muthupettai"],"Vellore":["Vellore","Katpadi","Anaicut","Gudiyatham","Peranambattu","K.V. Kuppam"],"Viluppuram":["Gingee","Kandachipuram","Marakkanam","Melmalayanur","Thiruvennainallur","Tindivanam","Vanur","Vikravandi","Viluppuram"],"Virudhunagar":["Aruppukottai","Kariapatti","Rajapalayam","Sattur","Sivakasi","Srivilliputhur","Tiruchuli","Vembakottai","Wathirairuppu"]};
+    const globalDistrictsList = [
+      "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri", "Dindigul",
+      "Erode", "Kallakurichi", "Kanchipuram", "Kanyakumari", "Karur", "Krishnagiri", "Madurai",
+      "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai",
+      "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi", "Thanjavur", "Theni",
+      "Thoothukudi", "Tiruchirappalli", "Tirunelveli", "Tirupattur", "Tiruppur", "Tiruvallur",
+      "Tiruvannamalai", "Tiruvarur", "Vellore", "Viluppuram", "Virudhunagar"
+    ];
+
+    // The jobCategories should already be in EmployerDetails.aspx, but we'll add it for AdminMaster just in case
+    const globalJobCategories = {
+          "Manufacturing & Engineering": [
+            "Mechanical Engineer", "Electrical Engineer", "Civil Engineer", "Production Engineer",
+            "Maintenance Technician", "CNC Operator", "Machine Operator", "Quality Inspector",
+            "AutoCAD Designer", "Safety Officer", "Production Operator", "Lathe Machine Operator",
+            "Assembly Line Worker", "Factory Worker", "Production Supervisor", "Quality Control Executive",
+            "Warehouse Associate", "Store Keeper", "Packaging Executive", "Forklift Operator",
+            "Inventory Executive", "Mechanical Technician", "Electrical Technician", "Welder",
+            "Fitter", "Turner", "Tool & Die Maker", "Boiler Operator", "Shift Incharge",
+            "Industrial Engineer", "Plant Supervisor", "Factory Manager", "Dispatch Executive",
+            "Loading & Unloading Staff"
+          ],
+          "Automobile Industry": [
+            "Service Advisor", "Automobile Technician", "Two-Wheeler Mechanic", "Car Mechanic",
+            "Spare Parts Executive", "Vehicle Inspector"
+          ],
+          "Telecalling Industry": [
+            "Sales-Based Telecalling (Outbound)", "Telecaller (Sales Executive)", "Telesales Executive",
+            "Outbound Sales Associate", "Lead Generation Executive", "Telemarketing Executive",
+            "Loan Sales Executive (Banking/Fintech)", "Insurance Sales Telecaller", "Credit Card Sales Executive",
+            "Real Estate Telecaller", "Education Counsellor (Sales Calls)", "Customer Support (Inbound)",
+            "Customer Care Executive", "Call Center Agent", "Inbound Support Executive",
+            "Technical Support Associate (Voice)", "Customer Service Representative (CSR)",
+            "Help Desk Executive", "Banking Customer Support Executive", "Verification & Process Jobs",
+            "Data Verification Executive", "Collection Executive (Loan/EMI follow-up)",
+            "KYC Verification Caller", "Appointment Setter", "Survey Executive", "Quality Assurance (Call Monitoring)"
+          ],
+          "Textile & Garment Industry": [
+            "Textile Supervisor", "Textile Designer", "Garment Production Executive", "Tailor",
+            "Sewing Machine Operator", "Cutting Master", "Pattern Maker", "Embroidery Operator",
+            "Knitting Machine Operator", "Dyeing Operator", "Printing Operator", "Quality Checker",
+            "Fabric Inspector", "Ironing Staff", "Packing Staff", "Garment Merchandiser",
+            "Sampling Coordinator", "Textile Engineer", "Spinning Mill Operator", "Weaving Machine Operator",
+            "Export Documentation Executive", "Fashion Designer", "Boutique Staff", "Garment Store Assistant",
+            "Production Helper"
+          ],
+          "Telecom Engineering": [
+            "RF Engineer", "Network Engineer", "Telecom Field Engineer", "NOC Engineer (Network Operations Center)",
+            "Fiber Optic Engineer", "5G Engineer", "OSS/BSS Engineer", "Technical Support Engineer",
+            "Telecom Project Manager"
+          ],
+          "Media & Creative": [
+            "Graphic Designer", "Video Editor", "Photographer", "Content Writer", "Animator", "YouTube Editor"
+          ],
+          "Construction & Real Estate": [
+            "Site Engineer", "Architect", "Interior Designer", "Mason", "Electrician", "Plumber",
+            "Welder", "Carpenter", "Construction Supervisor"
+          ],
+          "Retail & Shopping": [
+            "Store Manager", "Sales Associate", "Billing Executive", "Visual Merchandiser", "Retail Supervisor"
+          ],
+          "Healthcare & Medical": [
+            "Staff Nurse", "Lab Technician", "Pharmacist", "Medical Coder", "Medical Representative",
+            "Physiotherapist", "Hospital Administrator", "Ward Assistant", "Caretaker"
+          ],
+          "Education & Training": [
+            "Teacher", "School Coordinator", "Tuition Teacher", "Spoken English Trainer", "Computer Instructor",
+            "IELTS Trainer", "College Professor", "Lecturer", "Assistant Professor", "Associate Professor",
+            "Teaching Faculty", "Polytechnic Lecturer", "School Principal", "CBSE School Principal",
+            "Matriculation School Principal", "State Board School Principal", "Higher Secondary School Principal",
+            "Primary School Principal", "Montessori School Principal", "International School Principal",
+            "Arts & Science College Principal", "Engineering College Principal", "Polytechnic College Principal",
+            "Nursing College Principal", "Pharmacy College Principal", "MBA College Principal", "Law College Principal"
+          ],
+          "Sales & Marketing": [
+            "Sales Executive", "Marketing Executive", "Business Development Executive", "Field Sales Officer",
+            "Area Sales Manager", "Territory Sales Officer", "Digital Marketing Specialist", "SEO Analyst",
+            "Social Media Manager", "Brand Promoter", "E-commerce Executive"
+          ],
+          "BPO & Customer Support": [
+            "Customer Support Executive", "Voice Process Executive", "Non-Voice Process Executive",
+            "Chat Support Agent", "Telecaller", "International BPO Executive", "Technical Support Associate"
+          ],
+          "HR & Administration": [
+            "HR Executive", "Recruiter", "Payroll Executive", "Office Administrator", "Front Office Executive",
+            "Receptionist", "Operations Executive"
+          ],
+          "Hotel & Restaurant": [
+            "Chef", "Cook", "Hotel Manager", "Steward", "Waiter", "Housekeeping Staff", "Barista", "Kitchen Helper"
+          ],
+          "Logistics & Warehouse": [
+            "Delivery Executive", "Warehouse Associate", "Picker/Packer", "Logistics Coordinator", "Store Keeper",
+            "Inventory Executive", "Forklift Operator", "Driver"
+          ],
+          "Agriculture & Rural Jobs": [
+            "Farm Supervisor", "Dairy Farm Worker", "Poultry Farm Assistant", "Agricultural Officer"
+          ],
+          "Banking & Finance": [
+            "Accountant", "Financial Analyst", "Bank Clerk", "Relationship Manager", "Loan Officer",
+            "Insurance Advisor", "GST Executive", "Auditor", "Collection Executive", "Cashier"
+          ],
+          "IT & Software Jobs": [
+            "Software Developer", "Full Stack Developer", "Frontend Developer", "Backend Developer",
+            "Mobile App Developer", "UI/UX Designer", "Data Analyst", "Data Scientist", "AI/ML Engineer",
+            "DevOps Engineer", "Cloud Engineer", "Cybersecurity Analyst", "QA/Test Engineer",
+            "System Administrator", "Network Engineer", "Technical Support Executive"
+          ],
+          "Electronics Industry": [
+            "Core Electronics Engineering", "Electronics Design Engineer", "Analog Design Engineer",
+            "Digital Design Engineer", "Embedded Systems Engineer", "PCB Design Engineer", "VLSI Engineer",
+            "FPGA Engineer", "ASIC Design Engineer", "Hardware Engineer", "Power Electronics Engineer",
+            "Control Systems Engineer", "Signal Processing Engineer"
+          ],
+          "Tourism & Travel": [
+            "Travel Agencies & Tour Operations", "Travel Consultant", "Travel Agent", "Tour Coordinator",
+            "Holiday Planner", "Ticketing Executive", "Visa Documentation Executive", "International Tour Manager",
+            "Domestic Tour Executive", "Travel Sales Executive", "Corporate Travel Consultant",
+            "Airlines & Aviation Jobs", "Cabin Crew (Flight Attendant)", "Ground Staff Executive",
+            "Airport Customer Service Agent", "Flight Dispatcher", "Airline Ticketing Staff",
+            "Baggage Handling Agent", "Aviation Security Officer", "Load & Trim Officer", "Hotels & Hospitality",
+            "Front Office Executive / Receptionist", "Hotel Manager", "Guest Relations Executive",
+            "Housekeeping Supervisor", "Concierge", "Food & Beverage Manager", "Reservation Executive",
+            "Banquet Coordinator", "Cruise & Luxury Travel", "Cruise Staff / Hospitality Crew",
+            "Cruise Tour Coordinator", "Entertainment Staff (Cruise)", "Luxury Travel Consultant", "Expedition Guide"
+          ]
+    };
+
+    function populateDistricts(selectId) {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        if (select.options.length <= 1) {
+            globalDistrictsList.forEach(d => select.add(new Option(d, d)));
+        }
+    }
+
+    function populateTaluks(districtId, talukId) {
+        const d = document.getElementById(districtId).value;
+        const select = document.getElementById(talukId);
+        if (!select) return;
+        select.innerHTML = '<option value="">Select Taluk</option>';
+        if (d && globalTaluksData[d]) {
+            globalTaluksData[d].forEach(t => select.add(new Option(t, t)));
+        }
+    }
+
+    // Shared functions for EmployerDetails.aspx
+    function populateJobTaluks() {
+        populateTaluks('jobDistrict', 'jobTaluk');
+    }
+    
+    // AdminMaster global modal functions
+    function toggleGlobalJobModal(show, fromHeader) {
+        const modal = document.getElementById('globalAddJobModal');
+        if (modal) {
+            modal.style.display = show ? 'block' : 'none';
+        }
+
+        if (show) {
+            const indSelect = document.getElementById('globalJobIndustry');
+            if (indSelect && indSelect.options.length <= 1) {
+                for (const ind in globalJobCategories) {
+                    indSelect.add(new Option(ind, ind));
+                }
+            }
+            populateDistricts('globalJobDistrict');
+            
+            // Show employer select if from header menu
+            const empGroup = document.getElementById('employerSelectGroup');
+            if (empGroup) {
+                empGroup.style.display = fromHeader ? 'block' : 'none';
+                
+                // Only fetch if empty and we need it
+                if (fromHeader) {
+                    const empSelect = document.getElementById('globalJobEmployer');
+                    if (empSelect && empSelect.options.length <= 1) {
+                        fetch('fetch_employers.aspx')
+                            .then(r => r.json())
+                            .then(data => {
+                                data.forEach(emp => {
+                                    empSelect.add(new Option(emp.name, emp.id));
+                                });
+                            })
+                            .catch(e => console.log('Error fetching employers:', e));
+                    }
+                }
+            }
+        }
+    }
+
+    function populateGlobalRoles() {
+        const ind = document.getElementById('globalJobIndustry').value;
+        const roleSelect = document.getElementById('globalJobRole');
+        if (!roleSelect) return;
+        roleSelect.innerHTML = '<option value="">Select Department / Role</option>';
+        if (ind && globalJobCategories[ind]) {
+            globalJobCategories[ind].forEach(role => {
+                roleSelect.add(new Option(role, role));
+            });
+        }
+    }
+
+    function populateGlobalJobTaluks() {
+        populateTaluks('globalJobDistrict', 'globalJobTaluk');
+    }
+    
+    // We also need to populate the regular districts in EmployerDetails.aspx when it opens
+    // We'll override the toggleJobModal inside EmployerDetails.aspx if it exists
+    const origToggleJobModal = window.toggleJobModal;
+    window.toggleJobModal = function(show) {
+        if (origToggleJobModal) origToggleJobModal(show);
+        if (show) {
+            populateDistricts('jobDistrict');
+        }
+    };
+
+    // Bulletproof fallback: Populate on mouseover if not already populated
+    document.addEventListener('mouseover', function(e) {
+        if (e.target && e.target.id === 'jobDistrict') populateDistricts('jobDistrict');
+        if (e.target && e.target.id === 'globalJobDistrict') populateDistricts('globalJobDistrict');
+        
+        if (e.target && e.target.id === 'jobIndustry') {
+            const indSelect = document.getElementById('jobIndustry');
+            if (indSelect && indSelect.options.length <= 1 && typeof globalJobCategories !== 'undefined') {
+                for (const ind in globalJobCategories) indSelect.add(new Option(ind, ind));
+            }
+        }
+        if (e.target && e.target.id === 'globalJobIndustry') {
+            const indSelect = document.getElementById('globalJobIndustry');
+            if (indSelect && indSelect.options.length <= 1 && typeof globalJobCategories !== 'undefined') {
+                for (const ind in globalJobCategories) indSelect.add(new Option(ind, ind));
+            }
+        }
+    });
+</script>
+
+<script>
+    function validateGlobalJobForm() {
+        let isValid = true;
+        const showError = (id, msg) => {
+            const errEl = document.getElementById('err-' + id);
+            if (errEl) { errEl.innerText = msg; errEl.style.display = 'block'; }
+            const inputEl = document.getElementById(id);
+            if (inputEl) inputEl.style.borderColor = 'red';
+            isValid = false;
+        };
+        const clearError = (id) => {
+            const errEl = document.getElementById('err-' + id);
+            if (errEl) errEl.style.display = 'none';
+            const inputEl = document.getElementById(id);
+            if (inputEl) inputEl.style.borderColor = '#ccc';
+        };
+        const requiredFields = [
+            { id: 'globalEmployerName', msg: 'Employer Name is required' },
+            { id: 'global_jobTitle', msg: 'Job Title is required' },
+            { id: 'global_jobDescription', msg: 'Job Description is required' },
+            { id: 'global_jobType', msg: 'Employment type is required' },
+            { id: 'global_jobIndustry', msg: 'Industry is required' },
+            { id: 'global_jobRole', msg: 'Department / Role is required' },
+            { id: 'global_jobLocation', msg: 'Job Location is required' },
+            { id: 'global_jobDistrict', msg: 'District is required' },
+            { id: 'global_expMin', msg: 'Min experience is required' },
+            { id: 'global_expMax', msg: 'Max experience is required' },
+            { id: 'global_salaryMin', msg: 'Min salary is required' },
+            { id: 'global_salaryMax', msg: 'Max salary is required' },
+            { id: 'global_vacancies', msg: 'No. of Vacancies is required' },
+            { id: 'global_qualification', msg: 'Qualification is required' },
+            { id: 'global_skillsRequired', msg: 'Skills Required is required' },
+            { id: 'global_lastDate', msg: 'Last Date is required' }
+        ];
+        requiredFields.forEach(f => clearError(f.id));
+        requiredFields.forEach(f => {
+            const el = document.getElementById(f.id);
+            if (el) {
+                if (!el.value.trim()) { showError(f.id, f.msg); }
+            }
+        });
+        
+        // age validation
+        const minAge = document.getElementById('global_ageMin') ? document.getElementById('global_ageMin').value : '';
+        const maxAge = document.getElementById('global_ageMax') ? document.getElementById('global_ageMax').value : '';
+        if(minAge && maxAge && parseInt(minAge) > parseInt(maxAge)) {
+            showError('global_ageMin', 'Min age cannot be greater than max age');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+</script>
+
+</body>
+</html>
