@@ -36,6 +36,275 @@
         .btn-modal-primary { background-color: #0d6efd; color: white; }
         .btn-modal-primary:hover { background-color: #0b5ed7; }
         @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+
+         /* Map Employer Button */
+
+        .map-employer-btn {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+            padding: 0 15px;
+        }
+
+        .map-employer-btn:hover {
+            color: var(--primary);
+        }
+
+
+        /* Map Employer Popup */
+
+        .map-employer-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 10000;
+
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-employer-overlay.active {
+            display: flex;
+        }
+
+        .map-employer-popup {
+            width: 420px;
+            max-width: 90%;
+            background: #ffffff;
+            border-radius: 10px;
+
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+
+            animation: mapEmployerPopupOpen 0.2s ease;
+        }
+
+        @keyframes mapEmployerPopupOpen {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+
+        /* Header */
+
+        .map-employer-popup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 15px 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .map-employer-popup-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .map-employer-popup-close {
+            border: none;
+            background: transparent;
+            font-size: 25px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .map-employer-popup-close:hover {
+            color: #000;
+        }
+
+
+        /* Body */
+
+        .map-employer-popup-body {
+            padding: 15px 18px;
+        }
+
+
+        /* Search */
+
+        .map-employer-search-box {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .map-employer-search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .map-employer-search-box input {
+            width: 100%;
+            box-sizing: border-box;
+
+            padding: 10px 12px 10px 35px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            font-size: 14px;
+            outline: none;
+        }
+
+        .map-employer-search-box input:focus {
+            border-color: #0056b3;
+        }
+
+
+        /* Checkbox List */
+
+        .map-employer-list {
+            max-height: 250px;
+            overflow-y: auto;
+
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 5px;
+        }
+
+        .map-employer-item {
+            display: flex;
+            align-items: center;
+
+            padding: 9px 10px;
+            cursor: pointer;
+
+            border-radius: 5px;
+        }
+
+        .map-employer-item:hover {
+            background: #f5f7fa;
+        }
+
+        .map-employer-item input {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .map-employer-item span {
+            font-size: 14px;
+            color: #333;
+        }
+
+
+        /* Footer */
+
+        .map-employer-popup-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+
+            padding: 12px 18px;
+
+            border-top: 1px solid #eee;
+        }
+
+        .map-employer-cancel-btn,
+        .map-employer-ok-btn {
+            padding: 8px 18px;
+
+            border-radius: 5px;
+            cursor: pointer;
+
+            font-weight: 600;
+        }
+
+        .map-employer-cancel-btn {
+            background: #f5f5f5;
+            border: 1px solid #ccc;
+            color: #333;
+        }
+
+        .map-employer-ok-btn {
+            background: #0056b3;
+            border: 1px solid #0056b3;
+            color: white;
+        }
+
+        .map-employer-ok-btn:hover {
+            background: #004494;
+        }
+
+        .btn-mapped-disabled {
+        background-color: #b5b5b5 !important;
+        border-color: #999999 !important;
+        color: #ffffff !important;
+        cursor: not-allowed !important;
+        opacity: 0.7;
+    }
+
+
+
+
+
+
+
+        /*Switch*/
+
+        .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #dc3545;
+        transition: .3s;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .3s;
+    }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+    input:checked + .slider:before {
+        transform: translateX(24px);
+    }
+
+    .slider.round {
+        border-radius: 26px;
+    }
+
+    .slider.round:before {
+        border-radius: 50%;
+    }
     </style>
     
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -302,14 +571,165 @@
                 }
             });
         }
+
+
+        function openMapEmployerPopup() {
+
+            document.getElementById("mapEmployerOverlay")
+                .classList.add("active");
+
+            document.getElementById("mapEmployerSearch").value = "";
+
+            filterMapEmployers();
+        }
+
+
+        function closeMapEmployerPopup() {
+
+            document.getElementById("mapEmployerOverlay")
+                .classList.remove("active");
+        }
+
+
+        function closeMapEmployerPopupOutside(event) {
+
+            if (event.target.id === "mapEmployerOverlay") {
+                closeMapEmployerPopup();
+            }
+        }
+
+
+
+        function bindMapEmployers(employers) {
+            const container = document.getElementById("mapEmployerList");
+            if (!container) return;
+            container.innerHTML = "";
+
+            employers.forEach(function (employer) {
+                const label = document.createElement("label");
+                label.className = "map-employer-item";
+                label.setAttribute("data-search", (employer.employer_code + " " + employer.company_name).toLowerCase());
+
+                                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "mapEmployerRadio";
+                radio.className = "map-employer-radio";
+                radio.value = employer.employer_code;
+
+                const span = document.createElement("span");
+                span.innerHTML = "<strong>" + employer.employer_code + "</strong> - " + employer.company_name;
+
+                label.appendChild(radio);
+                label.appendChild(span);
+                container.appendChild(label);
+            });
+        }
+
+        function filterMapEmployers() {
+            const searchText = document.getElementById("mapEmployerSearch").value.toLowerCase().trim();
+            document.querySelectorAll(".map-employer-item").forEach(function (item) {
+                item.style.display = item.getAttribute("data-search").includes(searchText) ? "flex" : "none";
+            });
+        }
+
+        function getSelectedEmployer() {
+            const selected = document.querySelector("#mapEmployerList .map-employer-radio:checked");
+            if (!selected) { alert("Please select an employer."); return; }
+            document.getElementById("<%= hdnSelectedEmployerCodes.ClientID %>").value = selected.value;
+            closeMapEmployerPopup();
+            document.getElementById("<%= btnMapEmployer.ClientID %>").click();
+        }
+
+
+
+       
+        function toggleJobActive(element) {
+
+            var jobId = document.getElementById('<%= hdnJobId.ClientID %>').value;
+            var isActive = element.checked ? 1 : 0;
+
+            var message = isActive === 1
+                ? "Do you want to change the user to Active?"
+                : "Do you want to change the user to InActive?";
+
+            if (!confirm(message)) {
+                // Cancel → restore previous toggle state
+                element.checked = !element.checked;
+                return;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "JobEdit.aspx/UpdateJobStatus",
+                data: JSON.stringify({
+                    jobId: jobId,
+                    isActive: isActive
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+
+                success: function (response) {
+
+                    var status = document.getElementById("lblJobStatus");
+
+                    if (isActive === 1) {
+                        status.innerHTML = "Active";
+                        status.style.color = "#28a745";
+                    } else {
+                        status.innerHTML = "InActive";
+                        status.style.color = "#dc3545";
+                    }
+                },
+
+                error: function (xhr) {
+
+                    // Database update failed - revert toggle
+                    element.checked = !element.checked;
+
+                    alert("Unable to update job status.");
+                }
+            });
+        }
+
+
+        function setJobStatus(isActive) {
+
+            var status = document.getElementById("lblJobStatus");
+
+            if (isActive === true || isActive === 1) {
+
+                status.innerHTML = "Active";
+                status.style.color = "#28a745";
+
+            } else {
+
+                status.innerHTML = "InActive";
+                status.style.color = "#dc3545";
+
+            }
+        }
+
+
+
+
     </script>
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="Server">
     <div class="page-header">
-        <h2 class="page-title">Job Details: <asp:Label ID="lblMainTitle" runat="server"></asp:Label></h2>
-        <div>
-            <a href="PostingJob.aspx" class="btn btn-secondary" style="margin-right: 10px;">Back to Jobs</a>
+        <h2 class="page-title">Job Details: <asp:Label ID="lblMainTitle" runat="server"></asp:Label>
+        </h2>
+        <div style="display:flex; align-items:center; gap:10px; margin-left:auto;">
+                <!-- Active / Inactive Toggle -->
+    <span id="lblJobStatus" style="font-size:18px; margin-left:5px;"></span>
+<label class="switch" style="margin-left:15px;margin-right: 20px; vertical-align:middle;">
+
+    <input type="checkbox" id="chkJobActive" runat="server" onchange="toggleJobActive(this)">
+    <span class="slider round"></span>
+</label>
+            <span id="lblAlreadyMapped" style="color:#dc3545; font-weight:bold; display:none;width: 225px;">Employer Already Mapped</span>
+            <button type="button" id="btnOpenMapEmployer" class="btn btn-primary" style="width: 150px;" onclick="openMapEmployerPopup();">Map Employer</button>
+            <a href="PostingJob.aspx" style="width: 150px;" class="btn btn-secondary">Back to Jobs</a>
         </div>
     </div>
     
@@ -547,5 +967,64 @@
         </div>
       </div>
     </div>
+
+            <%--MapEmployer--%>
+        <div id="mapEmployerOverlay"
+     class="map-employer-overlay"
+     onclick="closeMapEmployerPopupOutside(event)">
+
+    <div class="map-employer-popup">
+
+        <div class="map-employer-popup-header">
+            <h3>Employer Selection</h3>
+
+            <button type="button"
+                    class="map-employer-popup-close"
+                    onclick="closeMapEmployerPopup();">
+                &times;
+            </button>
+        </div>
+
+        <div class="map-employer-popup-body">
+
+            <div class="map-employer-search-box">
+                <i class="fas fa-search"></i>
+
+                <input type="text"
+                       id="mapEmployerSearch"
+                       placeholder="Search employer..."
+                       onkeyup="filterMapEmployers();" />
+            </div>
+
+            <div id="mapEmployerList"
+                 class="map-employer-list">
+
+                <!-- Employer values will be loaded here -->
+
+            </div>
+
+        </div>
+
+        <div class="map-employer-popup-footer">
+
+            <button type="button"
+                    class="map-employer-cancel-btn"
+                    onclick="closeMapEmployerPopup();">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="map-employer-ok-btn"
+                    onclick="getSelectedEmployer();">
+                Map Employer
+            </button>
+
+        </div>
+
+    </div>
+</div>
+        <asp:HiddenField ID="hdnSelectedEmployerCodes" runat="server" />
+    <asp:HiddenField ID="hdnJobId" runat="server" />
+    <asp:Button ID="btnMapEmployer" runat="server" style="display:none;" OnClick="btnMapEmployer_Click" />
     
 </asp:Content>

@@ -1,6 +1,7 @@
+Imports System.Configuration
 Imports System.Data
 Imports System.Data.SqlClient
-Imports System.Configuration
+Imports System.Web.Script.Serialization
 Imports System.Web.Services
 
 Partial Class admin_panel_JobEdit
@@ -9,8 +10,24 @@ Partial Class admin_panel_JobEdit
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         If Not IsPostBack Then
             Dim jbid As String = Request.QueryString("jbid")
+            hdnJobId.Value = jbid
+            Dim empmapped As String = Request.QueryString("empmapped")
+            If empmapped = "Yes" Then
+                ScriptManager.RegisterStartupScript(
+    Me.Page,
+    Me.GetType(),
+    "ShowMapped",
+    "var btn=document.getElementById('btnOpenMapEmployer');" &
+    "btn.disabled=true;" &
+    "btn.classList.add('btn-mapped-disabled');" &
+    "document.getElementById('lblAlreadyMapped').style.display='inline';",
+    True
+)
+
+            End If
             If Not String.IsNullOrEmpty(jbid) Then
                 LoadJobDetails(jbid)
+                LoadMapEmployers()
             End If
         End If
     End Sub
@@ -51,12 +68,40 @@ Partial Class admin_panel_JobEdit
         Using cmd As New SqlCommand(query, con1)
             Using adapter As New SqlDataAdapter(cmd)
                 adapter.Fill(dt)
-                
+
                 If dt.Rows.Count > 0 Then
                     Dim row As DataRow = dt.Rows(0)
-                    
+
                     lblMainTitle.Text = row("jobtitle").ToString()
-                    
+
+                    Dim isActive As Boolean = False
+
+                    If Not IsDBNull(row("isactive")) Then
+
+                        Dim activeValue As String = row("isactive").ToString().Trim()
+
+                        If activeValue = "1" Then
+                            isActive = True
+                        Else
+                            isActive = False
+                        End If
+
+                    End If
+
+                    ' Set hidden job id
+                    hdnJobId.Value = Request.QueryString("jbid")
+
+                    ' Set toggle directly
+                    chkJobActive.Checked = isActive
+
+                    ScriptManager.RegisterStartupScript(
+                        Me.Page,
+                        Me.GetType(),
+                        "SetJobStatus",
+                        "setJobStatus(" & isActive.ToString().ToLower() & ");",
+                        True
+                    )
+
                     ' Company Details
                     lblCompanyName.Text = row("Compname").ToString()
                     lblIndustry.Text = row("Industry").ToString()
@@ -65,7 +110,7 @@ Partial Class admin_panel_JobEdit
                     lblWhatsapp.Text = row("Whatsapp").ToString()
                     lblEmail.Text = row("email").ToString()
                     lblOfficeAddress.Text = row("officeAddress").ToString()
-                    
+
                     ' Populate Company Modal
                     txtCname.Text = row("Compname").ToString()
                     txtIndustry.Text = row("Industry").ToString()
@@ -74,7 +119,7 @@ Partial Class admin_panel_JobEdit
                     txtWhatsapp.Text = row("Whatsapp").ToString()
                     txtEmail.Text = row("email").ToString()
                     txtAddress.Text = row("officeAddress").ToString()
-                    
+
                     ' Job Details
                     lblJobTitle.Text = row("jobtitle").ToString()
                     lblDept.Text = row("Dept").ToString()
@@ -82,18 +127,18 @@ Partial Class admin_panel_JobEdit
                     lblJobLocation.Text = row("jloc").ToString()
                     lblDistrict.Text = row("District").ToString()
                     lblTaluk.Text = row("Taluk").ToString()
-                    
+
                     Dim salType As String = row("salarytype").ToString()
                     If salType = "Salary Monthly" Then
                         lblSalaryDetails.Text = salType & " (" & row("Salarymin").ToString() & " - " & row("Salarymax").ToString() & ")"
                     Else
                         lblSalaryDetails.Text = salType
                     End If
-                    
+
                     lblBenefits.Text = row("Benefits").ToString()
                     lblVacancies.Text = row("Vacancies").ToString()
                     lblJobDesc.Text = row("Jobdesc").ToString()
-                    
+
                     ' Populate Job Modal
                     txtJobTitle.Text = row("jobtitle").ToString()
                     txtDept.Text = row("Dept").ToString()
@@ -102,32 +147,32 @@ Partial Class admin_panel_JobEdit
                     txtDistrict.Text = row("District").ToString()
                     txtTaluk.Text = row("Taluk").ToString()
                     txtSalaryType.Text = salType
-                    
+
                     txtSalaryMin.Text = row("Salarymin").ToString()
                     txtSalaryMax.Text = row("Salarymax").ToString()
                     txtBenefits.Text = row("Benefits").ToString()
                     txtVacancies.Text = row("Vacancies").ToString()
                     txtJobDesc.Text = row("Jobdesc").ToString()
-                    
+
                     ' Job Requirements
                     lblQualification.Text = row("Qualificatoin").ToString()
                     lblComputer.Text = row("Computer").ToString()
                     lblSkills.Text = row("Skil").ToString()
-                    
+
                     Dim expStr As String = row("Experiecne").ToString()
                     Dim expMin As String = row("Expmin").ToString()
                     Dim expMax As String = row("ExpMax").ToString()
-                    
+
                     If Not String.IsNullOrEmpty(expStr) AndAlso expStr <> "0" Then
                         lblExperience.Text = expStr & " years"
                     Else
                         lblExperience.Text = expMin & " - " & expMax & " years"
                     End If
-                    
+
                     lblAgeLimit.Text = row("Agelimit").ToString()
                     lblGender.Text = row("Gender").ToString()
                     lblCandidateType.Text = row("Candidatetype").ToString()
-                    
+
                     If row("IsFresher").ToString() = "1" Then
                         lblIsFresher.Text = "Yes"
                         chkIsFresher.Checked = True
@@ -135,16 +180,16 @@ Partial Class admin_panel_JobEdit
                         lblIsFresher.Text = "No"
                         chkIsFresher.Checked = False
                     End If
-                    
+
                     ' Populate Reqs Modal
                     txtQual.Text = row("Qualificatoin").ToString()
                     txtCompSkills.Text = row("Computer").ToString()
                     txtOtherSkills.Text = row("Skil").ToString()
                     txtExpMin.Text = row("Expmin").ToString()
                     txtExpMax.Text = row("ExpMax").ToString()
-                    
+
                     ParseAgeLimit(row("Agelimit").ToString(), txtAgeMin, txtAgeMax)
-                    
+
                     txtGender.Text = row("Gender").ToString()
                     txtCandidateType.Text = row("Candidatetype").ToString()
                 End If
@@ -166,7 +211,7 @@ Partial Class admin_panel_JobEdit
             cmd.Parameters.AddWithValue("@whatsapp", whatsapp)
             cmd.Parameters.AddWithValue("@email", email)
             cmd.Parameters.AddWithValue("@address", address)
-  cmd.Parameters.AddWithValue("@user", HttpContext.Current.Session("Adminuser") )
+            cmd.Parameters.AddWithValue("@user", HttpContext.Current.Session("Adminuser"))
             con1.Open()
             cmd.ExecuteNonQuery()
             con1.Close()
@@ -191,7 +236,7 @@ Partial Class admin_panel_JobEdit
             cmd.Parameters.AddWithValue("@benefits", benefits)
             cmd.Parameters.AddWithValue("@vacancies", vacancies)
             cmd.Parameters.AddWithValue("@jobDesc", jobDesc)
-  cmd.Parameters.AddWithValue("@user", HttpContext.Current.Session("Adminuser") )
+            cmd.Parameters.AddWithValue("@user", HttpContext.Current.Session("Adminuser"))
             con1.Open()
             cmd.ExecuteNonQuery()
             con1.Close()
@@ -214,12 +259,91 @@ Partial Class admin_panel_JobEdit
             cmd.Parameters.AddWithValue("@gender", gender)
             cmd.Parameters.AddWithValue("@candidateType", candidateType)
             cmd.Parameters.AddWithValue("@isFresher", isFresher)
-  cmd.Parameters.AddWithValue("@user", HttpContext.Current.Session("Adminuser") )
+            cmd.Parameters.AddWithValue("@user", HttpContext.Current.Session("Adminuser"))
             con1.Open()
             cmd.ExecuteNonQuery()
             con1.Close()
         End Using
         Return "Success"
     End Function
+
+    Private Sub LoadMapEmployers()
+        Dim employers As New List(Of Dictionary(Of String, String))()
+        Dim connectionString As String = ConfigurationManager.AppSettings("ConnectionString")
+
+        Using con As New SqlConnection(connectionString)
+            Dim query As String = "SELECT employer_code, company_name FROM employers ORDER BY id DESC"
+            Using cmd As New SqlCommand(query, con)
+                con.Open()
+                Using reader As SqlDataReader = cmd.ExecuteReader()
+                    While reader.Read()
+                        Dim row As New Dictionary(Of String, String)
+                        row("employer_code") = reader("employer_code").ToString()
+                        row("company_name") = reader("company_name").ToString()
+                        employers.Add(row)
+                    End While
+                End Using
+            End Using
+        End Using
+
+        Dim json As String = (New JavaScriptSerializer()).Serialize(employers)
+        Dim script As String = "window.addEventListener('load', function(){ bindMapEmployers(" & json & "); });"
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType(), "bindMapEmployers", script, True)
+
+    End Sub
+
+    Protected Sub btnMapEmployer_Click(sender As Object, e As EventArgs) Handles btnMapEmployer.Click
+        Dim jbid As String = Request.QueryString("jbid")
+        Dim empCode As String = hdnSelectedEmployerCodes.Value
+
+        If String.IsNullOrEmpty(jbid) OrElse String.IsNullOrEmpty(empCode) Then Exit Sub
+
+        Dim connectionString As String = ConfigurationManager.AppSettings("ConnectionString")
+        Using con As New SqlConnection(connectionString)
+            Using cmd As New SqlCommand("Proc_MapEmployer", con)
+                cmd.CommandType = CommandType.StoredProcedure
+                cmd.Parameters.AddWithValue("@JobID", jbid)
+                cmd.Parameters.AddWithValue("@EmpCode", empCode)
+                con.Open()
+                cmd.ExecuteNonQuery()
+            End Using
+        End Using
+
+        ScriptManager.RegisterStartupScript(Me.Page, Me.GetType(), "MapSuccess", "alert('Employer Mapped Successfully'); window.location='PostingJob.aspx';", True)
+    End Sub
+
+
+
+    <System.Web.Services.WebMethod()>
+    Public Shared Function UpdateJobStatus(ByVal jobId As String, ByVal isActive As Integer) As String
+
+        Try
+
+            Dim sql As String = "UPDATE Emp_Jobposting SET isactive = @isactive WHERE jobid = @jobid"
+
+            Using con As New SqlConnection(ConfigurationManager.AppSettings("ConnectionString"))
+
+                Using cmd As New SqlCommand(sql, con)
+
+                    cmd.Parameters.AddWithValue("@isactive", isActive)
+                    cmd.Parameters.AddWithValue("@jobid", jobId)
+
+                    con.Open()
+                    cmd.ExecuteNonQuery()
+
+                End Using
+            End Using
+
+            Return "Success"
+
+        Catch ex As Exception
+
+            Return "Error"
+
+        End Try
+
+    End Function
+
+
 
 End Class

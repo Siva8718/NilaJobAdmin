@@ -33,41 +33,48 @@ Dim Sql1 as String
   
     Private Sub BindData()
 
-  sql1 = "Proc_GetJobPosting "
-        Dim cmd2 As New SqlCommand(sql1, con1)
+        Sql1 = "Proc_GetJobPosting"
+        Dim cmd2 As New SqlCommand(Sql1, con1)
+        cmd2.CommandType = CommandType.StoredProcedure
+        cmd2.Parameters.AddWithValue("@Fromdate", If(String.IsNullOrEmpty(txtFromDate.Text), DBNull.Value, CObj(CDate(txtFromDate.Text))))
+        cmd2.Parameters.AddWithValue("@Todate", If(String.IsNullOrEmpty(txtToDate.Text), DBNull.Value, CObj(CDate(txtToDate.Text))))
+        cmd2.Parameters.AddWithValue("@Mobile", If(String.IsNullOrEmpty(txtMobile.Text), "", txtMobile.Text.Trim()))
+        cmd2.Parameters.AddWithValue("@Email", If(String.IsNullOrEmpty(txtEmail.Text), "", txtEmail.Text.Trim()))
+        cmd2.Parameters.AddWithValue("@search", If(String.IsNullOrEmpty(txtSearch.Text), "", txtSearch.Text.Trim()))
+        cmd2.Parameters.AddWithValue("@Type", If(String.IsNullOrEmpty(ddlType.SelectedValue), "ShowAll", ddlType.SelectedValue))
         Dim da As New SqlDataAdapter(cmd2)
         Dim dt As New DataTable()
         da.Fill(dt)
-     
- 
+
+
         Dim dv As New DataView(dt)
         Dim pds As New PagedDataSource()
         pds.DataSource = dv
         pds.AllowPaging = True
         pds.PageSize = 10
-        
+
         If CurrentPage >= pds.PageCount AndAlso pds.PageCount > 0 Then
             CurrentPage = pds.PageCount - 1
         End If
         pds.CurrentPageIndex = CurrentPage
-        
+
         lblTotalCount.Text = "Total Records: " & dv.Count
         If pds.PageCount > 0 Then
             lblPageInfo.Text = "Page " & (CurrentPage + 1) & " of " & pds.PageCount
         Else
             lblPageInfo.Text = "Page 0 of 0"
         End If
-        
+
         btnPrev.Enabled = Not pds.IsFirstPage
         btnNext.Enabled = Not pds.IsLastPage
-        
+
         btnPrev.Style("opacity") = If(pds.IsFirstPage, "0.5", "1")
         btnNext.Style("opacity") = If(pds.IsLastPage, "0.5", "1")
 
         rptPostings.DataSource = pds
-	rptPostings.DataBind()
+        rptPostings.DataBind()
     End Sub
- 
+
     Protected Sub btnSearch_Click(sender As Object, e As EventArgs)
         CurrentPage = 0
         BindData()
@@ -76,7 +83,10 @@ Dim Sql1 as String
     Protected Sub btnClear_Click(sender As Object, e As EventArgs)
         txtFromDate.Text = ""
         txtToDate.Text = ""
+        txtMobile.Text = ""
+        txtEmail.Text = ""
         txtSearch.Text = ""
+        ddlType.SelectedValue = "ShowAll"
         CurrentPage = 0
         BindData()
     End Sub

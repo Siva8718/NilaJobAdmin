@@ -38,7 +38,23 @@ return false;
         function closeModal() {
             document.getElementById('jobModal').classList.remove('active');
         }
-    </script>
+
+        function downloadDocument(path) {
+            if (!path || path.trim() === "") {
+                alert("Document not available.");
+                return false;
+            }
+
+            // Existing page URL + query parameter
+            window.location.href = window.location.pathname +
+                "?downloadFile=" + encodeURIComponent(path);
+
+            return false;
+        }
+
+
+
+ </script>
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="Server">
@@ -77,6 +93,7 @@ return false;
 			 <th>Expected Job</th>				
                        <th>District</th> 
 		     <th>Domain</th> 
+                            <th style="text-align: center;">Document</th>
                             <th style="text-align: center;">Action</th>
 				  <th style="text-align: center;">Delete</th>
 			
@@ -98,6 +115,16 @@ return false;
                             <td><%# Eval("district") %></td> 
 
                             <td><%# Eval("domain") %></td> 
+                            <td style="text-align: center;">
+<button type="button"
+        class="btn-icon"
+        title="Download Document"
+        onclick="downloadDocument('<%# HttpUtility.JavaScriptStringEncode(Eval("DocumentName").ToString()) %>'); return false;">
+    <i class="fas fa-download"></i>
+</button>
+</td>
+
+
                             <td style="text-align: center;">
 				
                                 <button type="button" class="btn-icon" onclick='openModal(<%# Eval("Id") %>)' title="View Details">

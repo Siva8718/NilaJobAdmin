@@ -69,19 +69,106 @@
         .logout-btn {
             display: none !important;
         }
+
+
+
+
+
+.password-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.password-text {
+    color: #333;
+    font-weight: 500;
+}
+
+.password-eye-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    color: #555;
+    margin-left: 10px;
+}
+
+.password-eye-btn:hover {
+    color: #007bff;
+}
+
+
     </style>
+    <script>
+        function togglePassword(button) {
+
+            var container = button.parentElement;
+            var passwordText = container.querySelector(".password-text");
+            var icon = button.querySelector("i");
+
+            var password = passwordText.getAttribute("data-password");
+
+            if (passwordText.innerText.trim() === "••••••••••") {
+
+                // Show actual password
+                passwordText.innerText = password;
+
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+
+                button.title = "Hide Password";
+
+            } else {
+
+                // Hide password
+                passwordText.innerText = "••••••••••";
+
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+
+                button.title = "Show Password";
+            }
+        }
+
+
+    </script>
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="Server">
     <div class="header-action">
         <h2 class="page-title">Registration Details</h2>
     </div>
+
         <asp:Repeater ID="rptJobs" runat="server">
              <ItemTemplate>
     <div class="detail-page-wrapper">
         <!-- Personal Details -->
         <div class="detail-section">
-            <h4 class="detail-title">Personal Details</h4>
+            <div style="display:flex;">
+            <h4 style="width: 80%;margin-top: 24px;" class="detail-title">Personal Details</h4>
+             <!-- Password -->
+                <div style=" margin-bottom: 12px; width: 20%;border-bottom: 1px solid var(--border);" class="detail-item">
+                    <span class="detail-label">Password</span>
+
+                    <span class="detail-value password-container">
+
+                        <span class="password-text"
+                  id="passwordText_<%# Container.ItemIndex %>"
+                  data-password="<%# Eval("Password") %>">
+                ••••••••••
+            </span>
+
+            <button type="button"
+                    class="password-eye-btn"
+                    onclick="togglePassword(this)"
+                    title="Show Password">
+                <i class="fas fa-eye"></i>
+            </button>
+
+                    </span>
+                </div>
+                </div>
             <div class="detail-grid">
  	 
                 <div class="detail-item">
