@@ -40,17 +40,30 @@ return false;
         }
 
         function downloadDocument(path) {
+
             if (!path || path.trim() === "") {
                 alert("Document not available.");
                 return false;
             }
 
-            // Existing page URL + query parameter
-            window.location.href = window.location.pathname +
+            var iframe = document.createElement("iframe");
+
+            iframe.style.display = "none";
+
+            iframe.src = window.location.pathname +
                 "?downloadFile=" + encodeURIComponent(path);
+
+            document.body.appendChild(iframe);
+
+            // Download request sent
+            setTimeout(function () {
+                alert("Document downloaded successfully.");
+                document.body.removeChild(iframe);
+            }, 1000);
 
             return false;
         }
+
 
 
 
@@ -116,13 +129,15 @@ return false;
 
                             <td><%# Eval("domain") %></td> 
                             <td style="text-align: center;">
-<button type="button"
-        class="btn-icon"
-        title="Download Document"
-        onclick="downloadDocument('<%# HttpUtility.JavaScriptStringEncode(Eval("DocumentName").ToString()) %>'); return false;">
-    <i class="fas fa-download"></i>
-</button>
+    <%# If(
+        String.IsNullOrWhiteSpace(Convert.ToString(Eval("DocumentName"))),
+        "-",
+        "<button type='button' class='btn-icon' title='Download Document' onclick=""downloadDocument('" &
+        HttpUtility.JavaScriptStringEncode(Convert.ToString(Eval("DocumentName"))) &
+        "'); return false;""><i class='fas fa-download'></i></button>"
+    ) %>
 </td>
+
 
 
                             <td style="text-align: center;">

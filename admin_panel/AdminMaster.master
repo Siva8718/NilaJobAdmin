@@ -66,6 +66,19 @@
                     <a href="PostingJob.aspx" class='nav-item <%= If(Request.Url.AbsolutePath.ToLower().Contains("postingjob.aspx"), "active", "") %>'>
                         <i class="fas fa-briefcase"></i> Posted Jobs
                     </a>
+                    <div class="nav-item dropdown">
+    <span class="dropdown-toggle" style="cursor: pointer; display: flex; align-items: center;">
+        <i class="fas fa-cog" style="margin-right: 0.5rem;"></i> Master
+        <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 0.3em;"></i>
+    </span>
+
+    <div class="dropdown-menu">
+        <a href="PlanDetails.aspx"
+           class="dropdown-item">
+            Plan Details
+        </a>
+    </div>
+</div>
                 </nav>
                 <script>
                     function toggleMobileMenu() {
