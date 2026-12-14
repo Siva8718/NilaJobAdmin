@@ -42,6 +42,7 @@
                             <th>Description</th>
                             <th>Validity (Months)</th>
                             <th>Allowed Contacts</th>
+                            <th>Amount</th>
                             <th>Popular</th>
                             <th>Status</th>
                             <th>Entered On</th>
@@ -56,6 +57,7 @@
                     <td><%# Eval("PlanDesc") %></td>
                     <td><%# Eval("ValidityMonth") %></td>
                     <td><%# Eval("AllowedContact") %></td>
+                    <td><%# Eval("Price") %></td>
                     <td><%# If(Eval("Ispouplar").ToString() = "True", "Yes", "No") %></td>
                     <td>
                         <span style='color: <%# If(Eval("Isvalid").ToString() = "True", "#28a745", "#dc3545") %>; font-weight:600;'>

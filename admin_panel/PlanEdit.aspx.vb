@@ -33,7 +33,8 @@ Partial Class admin_panel_PlanEdit
             Dim row As DataRow = dt.Rows(0)
             txtPlanname.Text = row("Planname").ToString()
             txtPlanDesc.Text = row("PlanDesc").ToString()
-            txtValidityMonth.Text = row("ValidityMonth").ToString()
+            ddlValidityMonth.SelectedValue = row("ValidityMonth").ToString()
+            txtAmount.Text = row("Price").ToString()
             txtAllowedContact.Text = row("AllowedContact").ToString()
             txtRemarks.Text = row("Remarks").ToString()
             Dim isPopular As Boolean = (row("Ispouplar").ToString() = "True")
@@ -44,82 +45,28 @@ Partial Class admin_panel_PlanEdit
     End Sub
 
     Protected Sub btnSave_Click(ByVal sender As Object, ByVal e As EventArgs)
-        Dim planId As Integer = 0
+        Dim planId As Integer = CInt(hdnPlanId.Value)
+        Dim adminUser As String = Session("Adminuser").ToString()
+        Dim mode As String = If(planId = 0, "Insert", "Update")
 
-        Try
-            If Not String.IsNullOrEmpty(hdnPlanId.Value) Then
-                planId = CInt(hdnPlanId.Value)
-            End If
+        Dim cmd As New SqlCommand("Proc_ManagePlan", con1)
+        cmd.CommandType = CommandType.StoredProcedure
+        cmd.Parameters.AddWithValue("@Mode", mode)
+        cmd.Parameters.AddWithValue("@PlanId", If(planId = 0, CObj(DBNull.Value), CObj(planId)))
+        cmd.Parameters.AddWithValue("@Planname", txtPlanname.Text.Trim())
+        cmd.Parameters.AddWithValue("@PlanDesc", txtPlanDesc.Text.Trim())
+        cmd.Parameters.AddWithValue("@ValidityMonth", CInt(ddlValidityMonth.SelectedValue))
+        cmd.Parameters.AddWithValue("@AllowedContact", CInt(txtAllowedContact.Text.Trim()))
+        cmd.Parameters.AddWithValue("@Remarks", txtRemarks.Text.Trim())
+        cmd.Parameters.AddWithValue("@Ispouplar", rbPopularYes.Checked)
+        cmd.Parameters.AddWithValue("@Isvalid", chkIsvalid.Checked)
+        cmd.Parameters.AddWithValue("@ActionBy", adminUser)
+        cmd.Parameters.AddWithValue("@Price", CInt(txtAmount.Text.Trim()))
+        con1.Open()
+        cmd.ExecuteNonQuery()
+        con1.Close()
 
-            Dim adminUser As String = If(Session("Adminuser") IsNot Nothing,
-                                     Session("Adminuser").ToString(),
-                                     "")
-
-            Dim mode As String = If(planId = 0, "Insert", "Update")
-
-            Using cmd As New SqlCommand("Proc_ManagePlan", con1)
-                cmd.CommandType = CommandType.StoredProcedure
-
-                cmd.Parameters.AddWithValue("@Mode", mode)
-                cmd.Parameters.AddWithValue("@PlanId",
-                If(planId = 0, CObj(DBNull.Value), CObj(planId)))
-                cmd.Parameters.AddWithValue("@Planname", txtPlanname.Text.Trim())
-                cmd.Parameters.AddWithValue("@PlanDesc", txtPlanDesc.Text.Trim())
-                cmd.Parameters.AddWithValue("@ValidityMonth",
-                CInt(txtValidityMonth.Text.Trim()))
-                cmd.Parameters.AddWithValue("@AllowedContact",
-                CInt(txtAllowedContact.Text.Trim()))
-                cmd.Parameters.AddWithValue("@Remarks", txtRemarks.Text.Trim())
-                cmd.Parameters.AddWithValue("@Ispouplar", rbPopularYes.Checked)
-                cmd.Parameters.AddWithValue("@Isvalid", chkIsvalid.Checked)
-                cmd.Parameters.AddWithValue("@ActionBy", adminUser)
-
-                con1.Open()
-                cmd.ExecuteNonQuery()
-            End Using
-
-            'Show success message and redirect
-            If mode = "Insert" Then
-                ClientScript.RegisterStartupScript(
-                Me.GetType(),
-                "SavedAlert",
-                "alert('Saved successfully'); window.location='PlanDetails.aspx';",
-                True
-            )
-            Else
-                ClientScript.RegisterStartupScript(
-                Me.GetType(),
-                "UpdatedAlert",
-                "alert('Updated successfully'); window.location='PlanDetails.aspx';",
-                True
-            )
-            End If
-
-        Catch ex As Exception
-
-            'Close connection if an error occurs
-            If con1.State = ConnectionState.Open Then
-                con1.Close()
-            End If
-
-            Dim errorMessage As String = ex.Message.Replace("'", "\'")
-
-            ClientScript.RegisterStartupScript(
-            Me.GetType(),
-            "ErrorAlert",
-            "alert('Error: " & errorMessage & "');",
-            True
-        )
-
-        Finally
-
-            'Always make sure connection is closed
-            If con1.State = ConnectionState.Open Then
-                con1.Close()
-            End If
-
-        End Try
+        Response.Redirect("PlanDetails.aspx")
     End Sub
-
 
 End Class

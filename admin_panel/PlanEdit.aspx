@@ -44,21 +44,35 @@
         <div class="card-header">Plan Information</div>
         <div class="card-body">
 
-            <div class="form-row">
-                <div class="form-group" style="flex:1;">
+            <div class="form-row" style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin-bottom:15px;">
+                <div class="form-group">
                     <label>Plan Name <span style="color:red;">*</span></label>
                     <asp:TextBox ID="txtPlanname" runat="server" MaxLength="50"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvPlanname" runat="server" ControlToValidate="txtPlanname"
                         ErrorMessage="Plan Name is required." ForeColor="Red" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
-                <div class="form-group" style="flex:1;">
+                <div class="form-group">
                     <label>Validity (Months) <span style="color:red;">*</span></label>
-                    <asp:TextBox ID="txtValidityMonth" runat="server" MaxLength="4"
-                        oninput="this.value=this.value.replace(/[^0-9]/g,'')"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvValidity" runat="server" ControlToValidate="txtValidityMonth"
-                        ErrorMessage="Validity is required." ForeColor="Red" Display="Dynamic"></asp:RequiredFieldValidator>
+                    <asp:DropDownList ID="ddlValidityMonth" runat="server">
+                        <asp:ListItem Text="-- Select --" Value=""></asp:ListItem>
+                        <asp:ListItem Text="3" Value="3"></asp:ListItem>
+                        <asp:ListItem Text="6" Value="6"></asp:ListItem>
+                        <asp:ListItem Text="9" Value="9"></asp:ListItem>
+                        <asp:ListItem Text="12" Value="12"></asp:ListItem>
+                        <asp:ListItem Text="16" Value="16"></asp:ListItem>
+                        <asp:ListItem Text="24" Value="24"></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvValidity" runat="server" ControlToValidate="ddlValidityMonth"
+                        InitialValue="" ErrorMessage="Validity is required." ForeColor="Red" Display="Dynamic"></asp:RequiredFieldValidator>
                 </div>
-                <div class="form-group" style="flex:1;">
+                <div class="form-group">
+                    <label>Amount <span style="color:red;">*</span></label>
+                    <asp:TextBox ID="txtAmount" runat="server" MaxLength="18"
+                        oninput="this.value=this.value.replace(/[^0-9.]/g,'')"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvAmount" runat="server" ControlToValidate="txtAmount"
+                        ErrorMessage="Amount is required." ForeColor="Red" Display="Dynamic"></asp:RequiredFieldValidator>
+                </div>
+                <div class="form-group">
                     <label>Allowed Contacts <span style="color:red;">*</span></label>
                     <asp:TextBox ID="txtAllowedContact" runat="server" MaxLength="6"
                         oninput="this.value=this.value.replace(/[^0-9]/g,'')"></asp:TextBox>
@@ -67,12 +81,12 @@
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group" style="flex:1;">
+            <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin-bottom:15px;">
+                <div class="form-group" style="grid-column:span 2;">
                     <label>Description</label>
                     <asp:TextBox ID="txtPlanDesc" runat="server" MaxLength="200" TextMode="MultiLine" Rows="3"></asp:TextBox>
                 </div>
-                <div class="form-group" style="flex:2;">
+                <div class="form-group" style="grid-column:span 2;">
                     <label>Remarks</label>
                     <asp:TextBox ID="txtRemarks" runat="server" MaxLength="500" TextMode="MultiLine" Rows="3"></asp:TextBox>
                 </div>

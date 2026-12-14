@@ -1,4 +1,4 @@
-<%@ Master Language="VB" AutoEventWireup="false" CodeFile="AdminMaster.master.vb" Inherits="admin_panel_AdminMaster" %>
+﻿<%@ Master Language="VB" AutoEventWireup="false" CodeFile="AdminMaster.master.vb" Inherits="admin_panel_AdminMaster" %>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -67,18 +67,22 @@
                         <i class="fas fa-briefcase"></i> Posted Jobs
                     </a>
                     <div class="nav-item dropdown">
-    <span class="dropdown-toggle" style="cursor: pointer; display: flex; align-items: center;">
-        <i class="fas fa-cog" style="margin-right: 0.5rem;"></i> Master
-        <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 0.3em;"></i>
-    </span>
+                        <span class="dropdown-toggle" style="cursor: pointer; display: flex; align-items: center;">
+                            <i class="fas fa-cog" style="margin-right: 0.5rem;"></i> Master
+                            <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 0.3em;"></i>
+                        </span>
 
-    <div class="dropdown-menu">
-        <a href="PlanDetails.aspx"
-           class="dropdown-item">
-            Plan Details
-        </a>
-    </div>
-</div>
+                        <div class="dropdown-menu">
+                            <a href="PlanDetails.aspx" class="dropdown-item">Plan Details</a>
+                            <a href="LeadUpload.aspx" class="dropdown-item">Lead Upload</a>
+                            <a href="EnquiryDetails.aspx" class="dropdown-item">Enquiry Details</a>
+
+                            <a href="OrderDetails.aspx" class="dropdown-item">Order Form</a>
+                            <a href="OrderJobDetails.aspx" class="dropdown-item">Order Job Form</a>
+                            <a href="PaidCustomer.aspx" class="dropdown-item">Paid Customer</a>
+                            <a href="PaidJobCustomer.aspx" class="dropdown-item">Paid Job Customer</a>
+                        </div>
+                    </div>
                 </nav>
                 <script>
                     function toggleMobileMenu() {
